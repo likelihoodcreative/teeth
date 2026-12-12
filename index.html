@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dental scan viewer</title>
+<meta name="claude:search" content="A browser-based 3D viewer for intraoral dental scans. Drop an exocad export zip (or loose PLY and STL files) and it renders the upper and lower jaw in full colour, with trackball controls, a rotate ball for orientation, view presets, a jaw hinge that swings the lower jaw open, and a chatter mode that moves the jaw with your voice (live mic where the browser allows it) or a looping recording. All files are read locally in the browser and nothing is uploaded. Similar to the 3D viewers bundled with intraoral scanner software.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#0b0f14;--panel:#121820;--line:#243040;--ink:#eef2f6;--mute:#93a1b2;--acc:#ff8a7a;--enamel:#f4efe6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:100%}
+#stage{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#1a2330 0%,var(--bg) 70%)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:20px}
+h1{font-weight:300;font-size:30px;line-height:1.05;margin:0}
+h2{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 8px}
+p{margin:0}
+.mute{color:var(--mute);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#18202b;cursor:pointer}
+.btn:hover{border-color:#3a4a5e}
+.btn.on{background:var(--enamel);color:#111;border-color:var(--enamel)}
+.btn.primary{background:var(--acc);color:#1a0d0a;border-color:var(--acc);font-weight:600}
+label.tg{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer}
+label.tg input{width:18px;height:18px;accent-color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+#info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px}
+#info dt{color:var(--mute)}#info dd{margin:0}
+#drop{position:absolute;inset:0;display:grid;place-items:center;padding:24px}
+#drop .card{max-width:440px;text-align:center;border:1.5px dashed #3a4a5e;border-radius:16px;padding:36px 28px;background:rgba(11,15,20,.75);backdrop-filter:blur(6px)}
+#drop.over .card{border-color:var(--acc);background:rgba(40,20,18,.8)}
+#drop h2{font-size:24px;font-weight:300;color:var(--ink);margin:0 0 8px}
+#drop svg{width:64px;height:64px;margin-bottom:12px}
+.sl{display:block;margin-top:4px}.sl span{display:flex;justify-content:space-between;font-size:14px}.sl b{font-weight:400;color:var(--mute)}
+#meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0 4px}#meter i{display:block;height:100%;width:0;background:var(--acc)}
+#ball{position:absolute;right:14px;bottom:14px;width:150px;height:150px;border-radius:50%;cursor:grab;touch-action:none;z-index:2}#ball:active{cursor:grabbing}
+#ballTip{position:absolute;right:14px;bottom:162px;width:150px;text-align:center;font-size:12px;color:var(--mute);pointer-events:none;z-index:2}
+#status{position:absolute;left:16px;bottom:16px;right:160px;pointer-events:none;font-size:13px;color:var(--mute)}
+#bar{height:3px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden;max-width:320px}
+#bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.hidden{display:none!important}
+@media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:minmax(0,62%) minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}body{overflow:auto}}
+</style>
+<div id="app">
+  <div id="stage">
+    <div id="drop">
+      <div class="card">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M20 10c-7 0-12 6-12 14 0 8 4 12 6 20 2 7 3 12 7 12 5 0 4-12 11-12s6 12 11 12c4 0 5-5 7-12 2-8 6-12 6-20 0-8-5-14-12-14-5 0-8 3-12 3s-7-3-12-3z" fill="#f4efe6"/><path d="M22 18c3 1 6 2 10 2s7-1 10-2" stroke="#ff8a7a" stroke-width="2" stroke-linecap="round"/></svg>
+        <h2>Drop your scan zip here</h2>
+        <p class="mute">An exocad export (.zip), or loose .ply / .stl / .png files. Everything is read on this device; nothing is uploaded.</p>
+        <div class="row" style="justify-content:center;margin-top:18px">
+          <button class="btn primary" id="pick">Choose zip or files</button>
+        </div>
+        <input type="file" id="file" multiple accept=".zip,.ply,.stl,.png,.jpg,.jpeg,.dentalProject,.matrix4" class="hidden">
+      </div>
+    </div>
+    <div id="ball" class="hidden" title="Drag to rotate, double-click to reset" role="slider" aria-label="Rotate view"></div><div id="ballTip" class="hidden">Rotate</div>
+    <div id="status" class="hidden"><span id="msg"></span><div id="bar"><i></i></div></div>
+  </div>
+  <aside>
+    <div>
+      <h1>Dental scan viewer</h1>
+      <p class="mute" style="margin-top:8px">Arch views show one jaw at a time. Drag to rotate, scroll or pinch to zoom, right-drag or two-finger drag to pan. The ball in the corner rotates the view too.</p>
+    </div>
+    <section>
+      <h2>View</h2>
+      <div class="row" id="views">
+        <button class="btn" data-v="front">Front</button>
+        <button class="btn" data-v="left">Side 1</button>
+        <button class="btn" data-v="right">Side 2</button>
+        <button class="btn" data-v="upper">Upper arch</button>
+        <button class="btn" data-v="lower">Lower arch</button>
+      </div>
+    </section>
+    <section>
+      <h2>Layers</h2>
+      <div id="layers"><p class="mute">Load a scan to see its parts.</p></div>
+    </section>
+    <section>
+      <h2>Jaw hinge</h2>
+      <label class="sl"><span>Opening <b id="angv">0°</b></span><input type="range" id="ang" min="0" max="35" step="0.5" value="0"></label>
+      <label class="sl"><span>Hinge behind last tooth <b id="backv"></b></span><input type="range" id="back" min="0" max="50" step="1" value="18"></label>
+      <label class="sl"><span>Hinge above bite <b id="hgtv"></b></span><input type="range" id="hgt" min="-10" max="60" step="1" value="28"></label>
+      <label class="tg"><input type="checkbox" id="showHinge"> Show hinge axis</label>
+    </section>
+    <section>
+      <h2>Chatter mode</h2>
+      <div class="row">
+        <button class="btn primary" id="mic">Start mic</button>
+        <button class="btn" id="recBtn">Play a recording</button>
+      </div>
+      <input type="file" id="rec" accept="audio/*,video/*" class="hidden">
+      <label class="tg"><input type="checkbox" id="loop" checked> Loop the recording</label>
+      <p class="mute" id="chatMsg" style="margin-top:8px">The lower jaw moves with your voice.</p>
+      <div id="meter"><i></i></div>
+      <label class="sl"><span>Sensitivity</span><input type="range" id="sens" min="1" max="20" step="0.5" value="8"></label>
+      <label class="sl"><span>Widest opening <b id="maxv">22°</b></span><input type="range" id="maxA" min="5" max="35" step="1" value="22"></label>
+      <p class="mute" id="said" aria-live="polite"></p>
+    </section>
+    <section>
+      <label class="tg"><input type="checkbox" id="tex" checked> Show scan colour</label>
+    </section>
+    <section id="info" class="hidden">
+      <h2>Case</h2>
+      <dl id="dl"></dl>
+    </section>
+    <section>
+      <button class="btn" id="again">Load another scan</button>
+    </section>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {TrackballControls} from 'three/addons/controls/TrackballControls.js';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+
+const $=s=>document.querySelector(s);
+const stage=$('#stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(35,1,0.1,2000);
+const controls=new TrackballControls(camera,renderer.domElement);
+controls.rotateSpeed=3;controls.zoomSpeed=1.4;controls.panSpeed=0.9;controls.dynamicDampingFactor=0.18;
+scene.add(new THREE.HemisphereLight(0xffffff,0x334455,1.4));
+const key=new THREE.DirectionalLight(0xffffff,1.6);camera.add(key);key.position.set(0.3,0.5,1);
+scene.add(camera);
+const root=new THREE.Group();scene.add(root);
+let parts=[],lastArch=false;
+const maxTex=Math.min(renderer.capabilities.maxTextureSize,8192);
+
+function resize(){const r=stage.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(r.height,1);camera.updateProjectionMatrix();controls.handleResize();}
+new ResizeObserver(resize).observe(stage);resize();
+/* ---------- rotate ball ---------- */
+const gScene=new THREE.Scene(),gCam=new THREE.PerspectiveCamera(30,1,0.1,20);
+gScene.add(new THREE.HemisphereLight(0xffffff,0x223344,1.6));
+const gl2=new THREE.DirectionalLight(0xffffff,1.2);gl2.position.set(1,2,3);gCam.add(gl2);gScene.add(gCam);
+const gWorld=new THREE.Group();gScene.add(gWorld);
+gWorld.add(new THREE.Mesh(new THREE.SphereGeometry(1,40,28),new THREE.MeshStandardMaterial({color:0x223040,roughness:.7,transparent:true,opacity:.55,depthWrite:false})));
+for(const [ax,rot] of [[0,[Math.PI/2,0,0]],[1,[0,Math.PI/2,0]],[2,[0,0,0]]]){const r=new THREE.Mesh(new THREE.TorusGeometry(1,0.012,6,64),new THREE.MeshBasicMaterial({color:0x4a5d74}));r.rotation.set(...rot);gWorld.add(r);}
+function lbl(t,c){const cv=document.createElement('canvas');cv.width=128;cv.height=64;const x=cv.getContext('2d');x.font='600 34px Hanken Grotesk, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=c;x.fillText(t,64,34);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.scale.set(1.1,0.55,1);return sp;}
+// exocad frame: -Y = front teeth, +Z = towards upper jaw, X = side to side
+for(const [d,c,t] of [[[0,-1,0],'#f4efe6','Front'],[[0,0,1],'#ff8a7a','Up'],[[1,0,0],'#8fc3ff','Side']]){
+  const v=new THREE.Vector3(...d);const a=new THREE.ArrowHelper(v,new THREE.Vector3(),1.05,c,0.22,0.12);gWorld.add(a);
+  const s=lbl(t,c);s.position.copy(v).multiplyScalar(1.2);gWorld.add(s);
+  const o=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,1,6),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.35}));o.position.copy(v).multiplyScalar(-0.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v);gWorld.add(o);}
+const ball=$('#ball');let drag=null;
+ball.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};ball.setPointerCapture(e.pointerId);e.stopPropagation();});
+ball.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};orbitBy(dx,dy,0.014);});
+ball.addEventListener('pointerup',()=>drag=null);ball.addEventListener('pointercancel',()=>drag=null);
+ball.addEventListener('dblclick',()=>frame('front'));
+ball.addEventListener('keydown',e=>{const k={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];if(k){e.preventDefault();orbitBy(k[0],k[1],0.014);}});ball.tabIndex=0;
+function orbitBy(dx,dy,s){const len=Math.hypot(dx,dy);if(!len)return;
+  const axis=new THREE.Vector3(dy,dx,0).normalize().applyQuaternion(camera.quaternion);const q=new THREE.Quaternion().setFromAxisAngle(axis,-len*s);
+  const off=camera.position.clone().sub(controls.target).applyQuaternion(q);camera.position.copy(controls.target).add(off);camera.up.applyQuaternion(q);camera.lookAt(controls.target);}
+
+/* ---------- hinge ---------- */
+let hingeP=new THREE.Vector3(),angle=0,manualAngle=0;
+const hingeLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-45,0,0),new THREE.Vector3(45,0,0)]),new THREE.LineDashedMaterial({color:0xff8a7a,dashSize:2,gapSize:1.5,depthTest:false}));
+hingeLine.computeLineDistances();hingeLine.renderOrder=9;hingeLine.visible=false;
+const hingeDots=[-1,1].map(()=>new THREE.Mesh(new THREE.SphereGeometry(1.6,16,12),new THREE.MeshBasicMaterial({color:0xff8a7a,depthTest:false})));
+const hingeG=new THREE.Group();hingeG.add(hingeLine,...hingeDots);hingeG.visible=false;scene.add(hingeG);
+function placeHinge(){
+  const lo=new THREE.Box3(),up=new THREE.Box3();for(const p of parts){const g=p.mesh.geometry;g.boundingBox||g.computeBoundingBox();if(p.role==='lower')lo.union(g.boundingBox);if(p.role==='upper')up.union(g.boundingBox);}
+  if(lo.isEmpty())return;const back=+$('#back').value,h=+$('#hgt').value;
+  const occ=up.isEmpty()?lo.max.z:(lo.max.z+up.min.z)/2;const cx=(lo.min.x+lo.max.x)/2,half=(lo.max.x-lo.min.x)/2;
+  hingeP.set(cx,lo.max.y+back,occ+h);hingeG.position.copy(hingeP);hingeDots[0].position.set(-half,0,0);hingeDots[1].position.set(half,0,0);
+  $('#backv').textContent=back+' mm';$('#hgtv').textContent=h+' mm';}
+const _m=new THREE.Matrix4(),_r=new THREE.Matrix4(),_t=new THREE.Matrix4();
+function applyHinge(){
+  // positive rotation about +X lowers the front teeth (−Y side) = opening
+  const a=THREE.MathUtils.degToRad(angle);
+  _m.makeTranslation(hingeP.x,hingeP.y,hingeP.z).multiply(_r.makeRotationX(a)).multiply(_t.makeTranslation(-hingeP.x,-hingeP.y,-hingeP.z));
+  for(const p of parts){p.mesh.matrixAutoUpdate=false;if(p.role==='lower')p.mesh.matrix.copy(_m);else p.mesh.matrix.identity();p.mesh.matrixWorldNeedsUpdate=true;}
+  $('#angv').textContent=angle.toFixed(1)+'°';}
+
+/* ---------- chatter ---------- */
+let actx=null,analyser=null,srcNode=null,micStream=null,level=0,env=0;
+const buf=new Float32Array(1024);
+function chatterAngle(dt){
+  const maxA=+$('#maxA').value,sens=+$('#sens').value;let target=0;
+  if(analyser){analyser.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length);
+    level=Math.max(0,Math.min(1,(rms-0.006)*sens*2.2));}
+  else level=0;
+  target=level;const k=target>env?0.55:0.22;env+=(target-env)*k;
+  $('#meter i').style.width=(env*100)+'%';
+  return env*maxA;}
+function stopChatter(){
+  micStream?.getTracks().forEach(t=>t.stop());micStream=null;srcNode?.disconnect();srcNode=null;analyser=null;
+  if(bufSrc){const b=bufSrc;bufSrc=null;try{b.stop();}catch{}b.disconnect();}
+  $('#mic').textContent='Start mic';$('#recBtn').textContent='Play a recording';chatting=false;}
+let chatting=false;
+function ensureCtx(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();return actx;}
+$('#mic').onclick=async()=>{
+  if(chatting){stopChatter();$('#chatMsg').textContent='Stopped.';return;}
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('no mic');
+    const ctx=ensureCtx();micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
+    srcNode=ctx.createMediaStreamSource(micStream);analyser=ctx.createAnalyser();analyser.fftSize=1024;srcNode.connect(analyser);
+    chatting=true;$('#mic').textContent='Stop mic';$('#chatMsg').textContent='Listening. Talk and the jaw follows.';
+  }catch(err){
+    micStream=null;
+    $('#chatMsg').textContent='The mic is blocked in this view (Claude\'s artifact viewer doesn\'t allow it). Open the hosted copy of this page for live mic, or play a recording.';
+  }};
+$('#recBtn').onclick=()=>{if(chatting){stopChatter();return;}$('#rec').value='';$('#rec').click();};
+$('#rec').onchange=async e=>{const f=e.target.files[0];if(!f)return;stopChatter();const ctx=ensureCtx();
+  $('#chatMsg').textContent='Decoding '+f.name+'…';
+  try{const ab=await f.arrayBuffer();const buf2=await ctx.decodeAudioData(ab);
+    recBuf=buf2;recName=f.name;playRec();}
+  catch(err){console.error(err);$('#chatMsg').textContent='Could not read the audio in that file. Try an MP3, M4A or WAV.';}};
+let recBuf=null,recName='',bufSrc=null;
+function playRec(){const ctx=ensureCtx();
+  bufSrc=ctx.createBufferSource();bufSrc.buffer=recBuf;bufSrc.loop=$('#loop').checked;
+  analyser=ctx.createAnalyser();analyser.fftSize=1024;bufSrc.connect(analyser);analyser.connect(ctx.destination);
+  bufSrc.onended=()=>{if(bufSrc&&!bufSrc.loop){stopChatter();$('#chatMsg').textContent='Recording finished.';}};
+  bufSrc.start();chatting=true;$('#recBtn').textContent='Stop playback';$('#chatMsg').textContent='Playing '+recName;}
+$('#loop').onchange=e=>{if(bufSrc)bufSrc.loop=e.target.checked;};
+
+const clock=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),0.1);
+  controls.update();
+  if(parts.length){angle=chatting?Math.max(manualAngle,chatterAngle(dt)):manualAngle;if(!chatting&&env){env=0;$('#meter i').style.width='0';}applyHinge();}
+  const W=renderer.domElement.width,H=renderer.domElement.height,pr=renderer.getPixelRatio();
+  renderer.setScissorTest(false);renderer.setViewport(0,0,W/pr,H/pr);renderer.render(scene,camera);
+  if(parts.length){const S=150,M=14;renderer.autoClear=false;renderer.clearDepth();renderer.setScissorTest(true);
+    renderer.setViewport(W/pr-S-M,M,S,S);renderer.setScissor(W/pr-S-M,M,S,S);
+    const dir=camera.position.clone().sub(controls.target).normalize();gCam.position.copy(dir).multiplyScalar(5.3);gCam.up.copy(camera.up);gCam.lookAt(0,0,0);
+    renderer.render(gScene,gCam);renderer.setScissorTest(false);renderer.autoClear=true;}
+})();
+
+const status=(m,p)=>{$('#status').classList.toggle('hidden',m==null);$('#msg').textContent=m||'';$('#bar i').style.width=((p??0)*100)+'%';};
+const tick=()=>new Promise(r=>setTimeout(r,0));
+
+/* ---------- PLY (binary/ascii, per-face texcoords) ---------- */
+function parsePLY(buf){
+  const u8=new Uint8Array(buf);
+  let end=0;const tag='end_header';
+  for(let i=0;i<Math.min(u8.length,65536);i++){if(u8[i]===101&&String.fromCharCode(...u8.subarray(i,i+10))===tag){end=i+10;while(u8[end]===13||u8[end]===10)end++;break;}}
+  const header=new TextDecoder().decode(u8.subarray(0,end));
+  const lines=header.split(/\r?\n/);
+  let format='ascii',texFile=null;const els=[];
+  for(const l of lines){const t=l.trim().split(/\s+/);
+    if(t[0]==='format')format=t[1];
+    else if(t[0]==='comment'&&/texturefile/i.test(t[1]))texFile=t.slice(2).join(' ');
+    else if(t[0]==='element')els.push({name:t[1],count:+t[2],props:[]});
+    else if(t[0]==='property'){const e=els[els.length-1];if(t[1]==='list')e.props.push({name:t[4],list:true,ct:t[2],t:t[3]});else e.props.push({name:t[2],t:t[1]});}}
+  const sizes={char:1,uchar:1,int8:1,uint8:1,short:2,ushort:2,int16:2,uint16:2,int:4,uint:4,int32:4,uint32:4,float:4,float32:4,double:8,float64:8};
+  const le=format!=='binary_big_endian';
+  const dv=new DataView(buf);let off=end;
+  const rd=(t)=>{let v;switch(t){case'char':case'int8':v=dv.getInt8(off);break;case'uchar':case'uint8':v=dv.getUint8(off);break;case'short':case'int16':v=dv.getInt16(off,le);break;case'ushort':case'uint16':v=dv.getUint16(off,le);break;case'int':case'int32':v=dv.getInt32(off,le);break;case'uint':case'uint32':v=dv.getUint32(off,le);break;case'float':case'float32':v=dv.getFloat32(off,le);break;default:v=dv.getFloat64(off,le);}off+=sizes[t];return v;};
+  let tokens=null,ti=0;
+  if(format==='ascii'){tokens=new TextDecoder().decode(u8.subarray(end)).trim().split(/\s+/);}
+  const next=format==='ascii'?()=>+tokens[ti++]:rd;
+  let pos=null,col=null,tris=[],uvs=null;
+  for(const e of els){
+    if(e.name==='vertex'){
+      pos=new Float32Array(e.count*3);
+      const ix=e.props.findIndex(p=>p.name==='x'),hasC=e.props.some(p=>p.name==='red');
+      if(hasC)col=new Float32Array(e.count*3);
+      // fast path: all float, xyz first
+      const allF=format==='binary_little_endian'&&e.props.every(p=>!p.list&&sizes[p.t]===4&&/float/.test(p.t))&&ix===0;
+      if(allF){const n=e.props.length;const f=new Float32Array(buf.slice(off,off+e.count*n*4));off+=e.count*n*4;
+        for(let i=0;i<e.count;i++){pos[i*3]=f[i*n];pos[i*3+1]=f[i*n+1];pos[i*3+2]=f[i*n+2];}}
+      else for(let i=0;i<e.count;i++){for(const p of e.props){const v=format==='ascii'?next():rd(p.t);
+        if(p.name==='x')pos[i*3]=v;else if(p.name==='y')pos[i*3+1]=v;else if(p.name==='z')pos[i*3+2]=v;
+        else if(col&&p.name==='red')col[i*3]=v/255;else if(col&&p.name==='green')col[i*3+1]=v/255;else if(col&&p.name==='blue')col[i*3+2]=v/255;}}
+    } else if(e.name==='face'){
+      const hasUV=e.props.some(p=>p.list&&/texcoord/.test(p.name));
+      if(hasUV)uvs=[];
+      for(let i=0;i<e.count;i++){for(const p of e.props){
+        if(p.list){const n=format==='ascii'?next():rd(p.ct);const a=new Array(n);for(let k=0;k<n;k++)a[k]=format==='ascii'?next():rd(p.t);
+          if(/vertex_ind/.test(p.name)){for(let k=1;k<n-1;k++)tris.push(a[0],a[k],a[k+1]);}
+          else if(/texcoord/.test(p.name)){const m=n/2;for(let k=1;k<m-1;k++)uvs.push(a[0],a[1],a[k*2],a[k*2+1],a[k*2+2],a[k*2+3]);}
+        } else format==='ascii'?next():rd(p.t);}}
+    } else { // skip unknown element
+      for(let i=0;i<e.count;i++)for(const p of e.props){if(p.list){const n=format==='ascii'?next():rd(p.ct);for(let k=0;k<n;k++)format==='ascii'?next():rd(p.t);}else format==='ascii'?next():rd(p.t);}
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  if(uvs&&uvs.length/2===tris.length){ // unindexed with per-corner UVs
+    const P=new Float32Array(tris.length*3);for(let i=0;i<tris.length;i++){const v=tris[i]*3;P[i*3]=pos[v];P[i*3+1]=pos[v+1];P[i*3+2]=pos[v+2];}
+    g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(uvs),2));
+    // smooth normals from the indexed mesh, copied to corners
+    const gi=new THREE.BufferGeometry();gi.setAttribute('position',new THREE.BufferAttribute(pos,3));gi.setIndex(tris);gi.computeVertexNormals();
+    const N=gi.getAttribute('normal').array,NN=new Float32Array(P.length);for(let i=0;i<tris.length;i++){const v=tris[i]*3;NN[i*3]=N[v];NN[i*3+1]=N[v+1];NN[i*3+2]=N[v+2];}
+    g.setAttribute('normal',new THREE.BufferAttribute(NN,3));
+  } else {
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));if(col)g.setAttribute('color',new THREE.BufferAttribute(col,3));
+    g.setIndex(tris);g.computeVertexNormals();
+  }
+  return {geometry:g,texFile};
+}
+
+async function loadTexture(blob){
+  const bmp=await createImageBitmap(blob);
+  let w=bmp.width,h=bmp.height;const cap=Math.min(maxTex,4096);const s=Math.min(1,cap/Math.max(w,h));
+  const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close?.();
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+/* ---------- classify parts ---------- */
+function role(name){const n=name.toLowerCase();
+  if(/upper|maxill|oberkiefer|\bup\b|_u\./.test(n))return 'upper';
+  if(/lower|mandib|unterkiefer|\blow\b|_l\./.test(n))return 'lower';
+  if(/total|bite|buccal|biss/.test(n))return 'bite';return 'other';}
+const label={upper:'Upper jaw',lower:'Lower jaw',bite:'Bite scan',other:'Mesh'};
+
+async function loadFiles(entries){ // entries: [{name, blob}]
+  const byName=new Map(entries.map(e=>[e.name.split('/').pop(),e]));
+  const meshes=entries.filter(e=>/\.(ply|stl)$/i.test(e.name));
+  // prefer PLY over STL with the same stem
+  const stems=new Map();for(const m of meshes){const s=m.name.split('/').pop().replace(/\.(ply|stl)$/i,'');const cur=stems.get(s);if(!cur||/\.ply$/i.test(m.name))stems.set(s,m);}
+  const list=[...stems.values()];
+  if(!list.length){status('No .ply or .stl meshes found in that selection.',0);return;}
+  clear();$('#drop').classList.add('hidden');
+  let i=0;
+  for(const m of list){
+    const fname=m.name.split('/').pop();
+    status(`Reading ${fname}`,i/list.length);await tick();
+    const buf=await m.blob.arrayBuffer();let geo,tex=null;
+    if(/\.stl$/i.test(fname)){geo=new STLLoader().parse(buf);geo.computeVertexNormals();}
+    else{const r=parsePLY(buf);geo=r.geometry;
+      if(r.texFile&&geo.getAttribute('uv')){const t=byName.get(r.texFile.split(/[\\/]/).pop());
+        if(t){status(`Decoding colour for ${fname}`,(i+.5)/list.length);await tick();tex=await loadTexture(t.blob);}}}
+    const r=role(fname);
+    const plain=new THREE.MeshStandardMaterial({color:r==='bite'?0x9fb7d0:0xe9e2d6,roughness:.55,metalness:0,side:THREE.DoubleSide,vertexColors:!!geo.getAttribute('color')});
+    const colour=tex?new THREE.MeshStandardMaterial({map:tex,roughness:.6,metalness:0,side:THREE.DoubleSide}):plain;
+    const mesh=new THREE.Mesh(geo,$('#tex').checked?colour:plain);
+    mesh.userData={role:r,plain,colour};root.add(mesh);
+    parts.push({name:fname,role:r,mesh,visible:r!=='bite'||!list.some(x=>/upper|lower/i.test(x.name))});
+    mesh.visible=parts[parts.length-1].visible;
+    i++;
+  }
+  // case info
+  const proj=entries.find(e=>/\.dentalproject$/i.test(e.name));
+  if(proj)showInfo(await proj.blob.text());else $('#info').classList.add('hidden');
+  renderLayers();placeHinge();applyHinge();frame('front');status(null);$('#ball').classList.remove('hidden');$('#ballTip').classList.remove('hidden');
+}
+
+function showInfo(xml){
+  try{const d=new DOMParser().parseFromString(xml,'text/xml');const rows=[];
+    const dt=d.querySelector('DateTime')?.textContent;if(dt)rows.push(['Date',new Date(dt).toLocaleString()]);
+    const tray=d.querySelector('TrayNo')?.textContent;if(tray)rows.push(['Tray',tray]);
+    for(const t of d.querySelectorAll('Teeth > Tooth')){const n=t.querySelector('Number')?.textContent;const ty=(t.querySelector('ReconstructionType')?.textContent||'').replace(/([a-z])([A-Z])/g,'$1 $2');
+      const mat=t.querySelector('MaterialName')?.textContent||'';rows.push([`Tooth ${n}`,[ty,mat].filter(Boolean).join(', ')]);}
+    const dl=$('#dl');dl.textContent='';for(const [a,b] of rows){const x=document.createElement('dt');x.textContent=a;const y=document.createElement('dd');y.textContent=b;dl.append(x,y);}
+    $('#info').classList.toggle('hidden',!rows.length);
+  }catch{ $('#info').classList.add('hidden'); }
+}
+
+function renderLayers(){
+  const box=$('#layers');box.textContent='';
+  parts.forEach((p,i)=>{const l=document.createElement('label');l.className='tg';const c=document.createElement('input');c.type='checkbox';c.checked=p.visible;
+    c.onchange=()=>{p.visible=c.checked;p.mesh.visible=c.checked;};
+    const s=document.createElement('span');const dup=parts.filter(q=>q.role===p.role).length>1;
+    s.textContent=label[p.role]+(dup?` ${parts.filter(q=>q.role===p.role).indexOf(p)+1}`:'');s.title=p.name;l.append(c,s);box.append(l);});
+}
+
+function clear(){for(const p of parts){p.mesh.geometry.dispose();p.mesh.userData.colour.map?.dispose();root.remove(p.mesh);}parts=[];}
+
+/* ---------- camera ---------- */
+function bounds(){const b=new THREE.Box3();for(const p of parts)if(p.mesh.visible)b.expandByObject(p.mesh);if(b.isEmpty())for(const p of parts)b.expandByObject(p.mesh);return b;}
+function frame(v){
+  if(!parts.length)return;
+  if(v==='upper'||v==='lower'){const has=parts.some(p=>p.role===v);if(has)for(const p of parts){p.visible=p.role===v;p.mesh.visible=p.visible;}renderLayers();}
+  else if(lastArch){for(const p of parts){p.visible=p.role!=='bite'||!parts.some(q=>q.role==='upper'||q.role==='lower');p.mesh.visible=p.visible;}renderLayers();}
+  lastArch=v==='upper'||v==='lower';
+  const b=bounds(),c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()*0.5;
+  const d=r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.05;
+  // exocad frame: +Z points to the upper jaw, -Y towards the patient's front teeth
+  const dirs={front:[0,-1,0.05],left:[1,-0.15,0.05],right:[-1,-0.15,0.05],upper:[0,-0.05,-1],lower:[0,-0.05,1]};
+  const ups={front:[0,0,1],left:[0,0,1],right:[0,0,1],upper:[0,-1,0],lower:[0,-1,0]};
+  const dir=new THREE.Vector3(...dirs[v]).normalize();
+  camera.up.set(...ups[v]);camera.position.copy(c).addScaledVector(dir,d);camera.near=d/100;camera.far=d*10;camera.updateProjectionMatrix();
+  controls.target.copy(c);camera.lookAt(c);controls.update();
+  for(const b of document.querySelectorAll('#views .btn'))b.classList.toggle('on',b.dataset.v===v);
+}
+
+/* ---------- input ---------- */
+async function fromFileList(files){
+  const entries=[];
+  for(const f of files){
+    if(/\.zip$/i.test(f.name)){status(`Unzipping ${f.name}`,0.02);await tick();
+      const z=await JSZip.loadAsync(f);for(const [n,e] of Object.entries(z.files)){if(e.dir||/__MACOSX|\/\._/.test(n))continue;
+        if(/\.(ply|stl|png|jpe?g|dentalproject)$/i.test(n))entries.push({name:n,blob:await e.async('blob')});}}
+    else entries.push({name:f.name,blob:f});
+  }
+  try{await loadFiles(entries);}catch(err){console.error(err);status('Could not read those files: '+err.message,0);$('#drop').classList.remove('hidden');}
+}
+$('#pick').onclick=()=>$('#file').click();
+$('#again').onclick=()=>{$('#drop').classList.remove('hidden');$('#file').value='';$('#file').click();};
+$('#file').onchange=e=>e.target.files.length&&fromFileList([...e.target.files]);
+const drop=$('#drop');
+for(const ev of ['dragenter','dragover'])stage.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('hidden');drop.classList.add('over');});
+stage.addEventListener('dragleave',e=>{if(e.target===drop)drop.classList.remove('over');if(parts.length&&e.target===drop)drop.classList.add('hidden');});
+stage.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const f=[...e.dataTransfer.files];if(f.length)fromFileList(f);});
+for(const b of document.querySelectorAll('#views .btn'))b.onclick=()=>frame(b.dataset.v);
+$('#ang').oninput=e=>{manualAngle=+e.target.value;};
+$('#back').oninput=$('#hgt').oninput=()=>placeHinge();
+$('#showHinge').onchange=e=>{hingeG.visible=e.target.checked;};
+$('#maxA').oninput=e=>{$('#maxv').textContent=e.target.value+'°';};
+$('#tex').onchange=e=>{for(const p of parts)p.mesh.material=e.target.checked?p.mesh.userData.colour:p.mesh.userData.plain;};
+window.__viewer={loadFiles,frame,parts:()=>parts,setAngle:a=>{manualAngle=a;},orbitBy};
+</script>
+</body>
+</html>
