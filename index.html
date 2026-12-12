@@ -96,7 +96,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <div id="layers"><p class="mute" data-i18n="noLayers">Load a scan to see its parts.</p></div>
     </section>
     <section>
-      <label class="tg"><input type="checkbox" id="eyes"> <span data-i18n="eyes">Funny eyes</span></label>
+      <label class="tg"><input type="checkbox" id="eyes"> <span data-i18n="eyes">Skull mode</span></label>
     </section>
     <section>
       <h2 data-i18n="hinge">Jaw hinge</h2>
@@ -144,7 +144,7 @@ en:{title:'Dental scan viewer',help:'Arch views show one jaw at a time. Drag to 
 view:'View',front:'Front',side1:'Side 1',side2:'Side 2',upperArch:'Upper arch',lowerArch:'Lower arch',layers:'Layers',noLayers:'Load a scan to see its parts.',
 hinge:'Jaw hinge',opening:'Opening',hBack:'Hinge behind last tooth',hUp:'Hinge above bite',showHinge:'Show hinge axis',
 chatter:'Chatter mode',micStart:'Start mic',micStop:'Stop mic',rec:'Play a recording',recStop:'Stop playback',demoPlay:'Play example',loop:'Loop the audio',sens:'Sensitivity',widest:'Widest opening',
-colour:'Show scan colour',case:'Case',again:'Load new scan',dropT:'Drop your scan zip here',dropD:'An exocad export (.zip), or loose .ply / .stl / .png files. Everything is read on this device; nothing is uploaded.',pick:'Choose zip or files',rotate:'Rotate',eyes:'Funny eyes',gFront:'Front',gUp:'Up',gSide:'Side',
+colour:'Show scan colour',case:'Case',again:'Load new scan',dropT:'Drop your scan zip here',dropD:'An exocad export (.zip), or loose .ply / .stl / .png files. Everything is read on this device; nothing is uploaded.',pick:'Choose zip or files',rotate:'Rotate',eyes:'Skull mode',gFront:'Front',gUp:'Up',gSide:'Side',
 upper:'Upper jaw',lower:'Lower jaw',bite:'Bite scan',other:'Mesh',date:'Date',tray:'Tray',tooth:'Tooth',
 mIdle:'The lower jaw moves with your voice.',mListen:'Listening. Talk and the jaw follows.',mBlocked:"The mic is blocked in this view (Claude's artifact viewer doesn't allow it). Open the hosted copy of this page for live mic, or play a recording.",mNoMic:'No microphone access. Check the browser permission, or play a recording.',
 mStopped:'Stopped.',mDecoding:'Decoding {0}…',mBadAudio:'Could not read the audio in that file. Try an MP3, M4A or WAV.',mPlaying:'Playing {0}',mFinished:'Recording finished.',
@@ -154,7 +154,7 @@ es:{title:'Visor de escaneos dentales',help:'Las vistas de arcada muestran un ma
 view:'Vista',front:'Frente',side1:'Lado 1',side2:'Lado 2',upperArch:'Arcada superior',lowerArch:'Arcada inferior',layers:'Capas',noLayers:'Cargá un escaneo para ver sus partes.',
 hinge:'Bisagra de la mandíbula',opening:'Apertura',hBack:'Bisagra detrás del último diente',hUp:'Bisagra sobre la mordida',showHinge:'Mostrar eje de la bisagra',
 chatter:'Modo charla',micStart:'Activar micrófono',micStop:'Apagar micrófono',rec:'Reproducir una grabación',recStop:'Detener reproducción',demoPlay:'Reproducir ejemplo',loop:'Repetir el audio',sens:'Sensibilidad',widest:'Apertura máxima',
-colour:'Mostrar color del escaneo',case:'Caso',again:'Cargar nuevo escaneo',dropT:'Soltá acá el zip de tu escaneo',dropD:'Un export de exocad (.zip) o archivos .ply / .stl / .png sueltos. Todo se lee en este dispositivo; no se sube nada.',pick:'Elegir zip o archivos',rotate:'Rotar',eyes:'Ojos graciosos',gFront:'Frente',gUp:'Arriba',gSide:'Lado',
+colour:'Mostrar color del escaneo',case:'Caso',again:'Cargar nuevo escaneo',dropT:'Soltá acá el zip de tu escaneo',dropD:'Un export de exocad (.zip) o archivos .ply / .stl / .png sueltos. Todo se lee en este dispositivo; no se sube nada.',pick:'Elegir zip o archivos',rotate:'Rotar',eyes:'Modo calavera',gFront:'Frente',gUp:'Arriba',gSide:'Lado',
 upper:'Maxilar superior',lower:'Maxilar inferior',bite:'Registro de mordida',other:'Malla',date:'Fecha',tray:'Bandeja',tooth:'Diente',
 mIdle:'La mandíbula se mueve con tu voz.',mListen:'Escuchando. Hablá y la mandíbula te sigue.',mBlocked:'El micrófono está bloqueado en esta vista (el visor de artifacts de Claude no lo permite). Abrí la copia publicada de esta página para usar el micrófono en vivo, o reproducí una grabación.',mNoMic:'No hay acceso al micrófono. Revisá el permiso del navegador o reproducí una grabación.',
 mStopped:'Detenido.',mDecoding:'Decodificando {0}…',mBadAudio:'No se pudo leer el audio de ese archivo. Probá con MP3, M4A o WAV.',mPlaying:'Reproduciendo {0}',mFinished:'Terminó la grabación.',
@@ -286,38 +286,65 @@ function playRec(mode){const ctx=ensureCtx();
   bufSrc.start();chatting=true;chatMode=mode;refreshDynamic();chatMsg('mPlaying',recName);}
 $('#loop').onchange=e=>{if(bufSrc)bufSrc.loop=e.target.checked;};
 
-/* ---------- funny eyes ---------- */
-const eyeCv=document.createElement('canvas');eyeCv.width=512;eyeCv.height=384;
-const eyeTex=new THREE.CanvasTexture(eyeCv);eyeTex.colorSpace=THREE.SRGBColorSpace;
-const eyes=new THREE.Sprite(new THREE.SpriteMaterial({map:eyeTex,transparent:true}));eyes.visible=false;scene.add(eyes);
-let look={x:0,y:0},lookT={x:0,y:0},blinkT=2+Math.random()*3,blink=0;
+/* ---------- skull mode ---------- */
+// two camera-facing cut-outs: the cranium sits on the upper jaw, the mandible follows the hinge.
+// canvas units: the mouth opening (x 130..470) spans the width of the upper arch.
+let spriteN=0;
+function mkSprite(w,h,cx,cy){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:false,alphaTest:0.5,depthTest:false,depthWrite:false}));sp.center.set(cx,cy);sp.renderOrder=-10+(spriteN++);sp.visible=false;sp.userData={cv,tx};scene.add(sp);return sp;}
+const mouth=mkSprite(8,8,0.5,0.5),cran=mkSprite(600,560,0.5,0),mand=mkSprite(600,280,0.5,1);const RAISE=40;
+{const x=mouth.userData.cv.getContext('2d');x.fillStyle='#1b1414';x.fillRect(0,0,8,8);mouth.userData.tx.needsUpdate=true;}
+const skull={get visible(){return cran.visible;}};
+let look={x:0,y:0},lookT={x:0,y:0},blinkT=2+Math.random()*3,blink=0,skullAnchor=new THREE.Vector3(),skullU=0.1;
 stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();lookT={x:((e.clientX-r.left)/r.width-0.5)*2,y:((e.clientY-r.top)/r.height-0.5)*2};});
-function placeEyes(){const up=new THREE.Box3();for(const p of parts)if(p.role==='upper'){const g=p.mesh.geometry;g.boundingBox||g.computeBoundingBox();up.union(g.boundingBox);}
-  if(up.isEmpty())for(const p of parts){const g=p.mesh.geometry;g.boundingBox||g.computeBoundingBox();up.union(g.boundingBox);}
-  const w=(up.max.x-up.min.x)*0.75;eyes.scale.set(w,w*0.75,1);
-  eyes.position.set((up.min.x+up.max.x)/2,up.min.y+(up.max.y-up.min.y)*0.25,up.max.z+w*0.32);}
-function drawEyes(dt){
+function placeSkull(){const up=new THREE.Box3(),lo=new THREE.Box3();
+  for(const p of parts){const g=p.mesh.geometry;g.boundingBox||g.computeBoundingBox();if(p.role==='upper')up.union(g.boundingBox);if(p.role==='lower')lo.union(g.boundingBox);}
+  const ref=up.isEmpty()?lo:up;if(ref.isEmpty())return;
+  const occ=(!up.isEmpty()&&!lo.isEmpty())?(lo.max.z+up.min.z)/2:ref.min.z;
+  skullU=(ref.max.x-ref.min.x)/340;
+  skullAnchor.set((ref.min.x+ref.max.x)/2,ref.min.y+(ref.max.y-ref.min.y)*0.4,occ+RAISE*skullU);
+  cran.scale.set(600*skullU,560*skullU,1);mand.scale.set(600*skullU,280*skullU,1);cran.position.copy(skullAnchor);
+  // dark mouth interior, set further back so the jaws draw over it
+  mouth.scale.set(310*skullU,(RAISE+130)*skullU,1);mouth.position.set(skullAnchor.x,skullAnchor.y+1,occ+(RAISE-130)*skullU/2);drawMand();}
+function skullBox(b){if(!$('#eyes').checked||!parts.length)return b;const u=skullU,a=skullAnchor;
+  b.expandByPoint(new THREE.Vector3(a.x-300*u,a.y,a.z+560*u));b.expandByPoint(new THREE.Vector3(a.x+300*u,a.y,a.z-280*u));return b;}
+const INK='#111';
+function drawMand(){const x=mand.userData.cv.getContext('2d');x.clearRect(0,0,600,280);x.lineJoin='round';x.lineCap='round';x.save();x.translate(0,40);
+  x.beginPath();x.moveTo(128,-40);x.lineTo(128,34);x.quadraticCurveTo(62,36,70,104);x.quadraticCurveTo(78,196,176,204);x.lineTo(250,204);x.quadraticCurveTo(300,226,350,204);x.lineTo(424,204);
+  x.quadraticCurveTo(522,196,530,104);x.quadraticCurveTo(538,36,472,34);x.lineTo(472,-40);
+  x.lineTo(452,-40);x.lineTo(452,0);x.quadraticCurveTo(452,118,300,124);x.quadraticCurveTo(148,118,148,0);x.lineTo(148,-40);x.closePath();
+  x.fillStyle='#fff';x.fill();x.lineWidth=13;x.strokeStyle=INK;x.stroke();x.restore();mand.userData.tx.needsUpdate=true;}
+function drawCran(dt){
   look.x+=(lookT.x-look.x)*Math.min(1,dt*8);look.y+=(lookT.y-look.y)*Math.min(1,dt*8);
   blinkT-=dt;if(blinkT<0){blink=0.16;blinkT=2.5+Math.random()*4;}blink=Math.max(0,blink-dt);
-  const lid=blink>0?Math.sin(Math.PI*(1-blink/0.16)):0;
-  const x=eyeCv.getContext('2d'),W=512,H=384;x.clearRect(0,0,W,H);
-  const lift=Math.min(1,angle/18)*34; // brows rise as the jaw opens
-  x.lineCap='round';x.lineJoin='round';
-  for(const cx of [150,362]){
-    const ry=128*(1-lid*0.92),cy=236;
-    x.beginPath();x.ellipse(cx,cy,92,Math.max(ry,6),0,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.lineWidth=14;x.strokeStyle='#111';x.stroke();
-    if(ry>30){x.save();x.beginPath();x.ellipse(cx,cy,85,ry-7,0,0,Math.PI*2);x.clip();
-      x.beginPath();x.ellipse(cx+look.x*42,cy+look.y*58+14,20,30,0,0,Math.PI*2);x.fillStyle='#111';x.fill();x.restore();}
-    // brow: tapered crescent
-    const by=70-lift,s=cx<256?-1:1;x.beginPath();
-    x.moveTo(cx-80,by+26+s*6);x.quadraticCurveTo(cx-10,by-26,cx+80,by+26-s*6);x.quadraticCurveTo(cx-6,by-2,cx-80,by+26+s*6);x.fillStyle='#111';x.fill();
-    x.lineWidth=10;x.beginPath();x.moveTo(cx-80,by+26+s*6);x.quadraticCurveTo(cx-10,by-26,cx+80,by+26-s*6);x.strokeStyle='#111';x.stroke();}
-  eyeTex.needsUpdate=true;}
-$('#eyes').onchange=e=>{eyes.visible=e.target.checked&&parts.length>0;stage.classList.toggle('fun',e.target.checked);};
+  const lid=blink>0?Math.sin(Math.PI*(1-blink/0.16)):0,lift=Math.min(1,angle/18)*26;
+  const x=cran.userData.cv.getContext('2d');x.clearRect(0,0,600,560);x.lineJoin='round';x.lineCap='round';
+  // cranium outline, open at the bottom where the upper teeth show
+  x.beginPath();x.moveTo(130,560);x.lineTo(128,506);x.quadraticCurveTo(58,506,54,446);x.quadraticCurveTo(10,404,30,262);
+  x.bezierCurveTo(52,18,548,18,570,262);x.quadraticCurveTo(590,404,546,446);x.quadraticCurveTo(542,506,472,506);x.lineTo(470,560);
+  x.lineTo(452,560);x.quadraticCurveTo(450,520,300,518);x.quadraticCurveTo(150,520,148,560);x.closePath();
+  x.fillStyle='#fff';x.fill();x.lineWidth=13;x.strokeStyle=INK;x.stroke();
+  // temples
+  x.lineWidth=16;for(const [a,b] of [[[78,190],[92,292]],[[522,190],[508,292]]]){x.beginPath();x.moveTo(...a);x.quadraticCurveTo((a[0]+b[0])/2+(a[0]<300?-6:6),240,...b);x.stroke();}
+  // eyes
+  for(const cx of [210,390]){const cy=330,r=72,ry=r*(1-lid*0.92);
+    x.beginPath();x.ellipse(cx,cy,r,Math.max(ry,5),0,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.lineWidth=8;x.stroke();
+    if(ry>24){x.save();x.beginPath();x.ellipse(cx,cy,r-6,ry-6,0,0,Math.PI*2);x.clip();x.beginPath();x.arc(cx+look.x*30,cy+look.y*34+4,15,0,Math.PI*2);x.fillStyle=INK;x.fill();x.restore();}
+    const by=228-lift,s=cx<300?-1:1;x.beginPath();x.moveTo(cx-66,by+30+s*4);x.quadraticCurveTo(cx-6,by-16,cx+66,by+30-s*4);x.quadraticCurveTo(cx,by+8,cx-66,by+30+s*4);x.fillStyle=INK;x.fill();
+    x.lineWidth=7;x.stroke();}
+  // nose
+  x.beginPath();x.moveTo(282,412);x.quadraticCurveTo(300,396,318,412);x.lineTo(330,462);x.quadraticCurveTo(300,472,270,462);x.closePath();x.fillStyle=INK;x.fill();
+  cran.userData.tx.needsUpdate=true;}
+function updateSkull(dt){const up=parts.find(p=>p.role==='upper'),lo=parts.find(p=>p.role==='lower');
+  cran.visible=!!(up?up.visible:true);mand.visible=!!(lo?lo.visible:true);mouth.visible=cran.visible&&mand.visible;
+  mand.position.copy(skullAnchor).applyMatrix4(_m);
+  const top=skullAnchor.z,bot=mand.position.z-130*skullU;mouth.scale.y=Math.max(1e-3,top-bot);mouth.position.z=(top+bot)/2;mouth.position.x=skullAnchor.x;mouth.position.y=skullAnchor.y+1;
+  drawCran(dt);}
+$('#eyes').onchange=e=>{stage.classList.toggle('fun',e.target.checked);if(!e.target.checked){cran.visible=mand.visible=mouth.visible=false;}if(parts.length)frame('front');};
 const clock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),0.1);
   controls.update();
-  if(parts.length){angle=chatting?Math.max(manualAngle,chatterAngle(dt)):manualAngle;if(!chatting&&env){env=0;$('#meter i').style.width='0';}applyHinge();if(eyes.visible)drawEyes(dt);}
+  if(parts.length){angle=chatting?Math.max(manualAngle,chatterAngle(dt)):manualAngle;if(!chatting&&env){env=0;$('#meter i').style.width='0';}applyHinge();if($('#eyes').checked)updateSkull(dt);}
   const W=renderer.domElement.width,H=renderer.domElement.height,pr=renderer.getPixelRatio();
   renderer.setScissorTest(false);renderer.setViewport(0,0,W/pr,H/pr);renderer.render(scene,camera);
   if(parts.length){const S=150,M=14;renderer.autoClear=false;renderer.clearDepth();renderer.setScissorTest(true);
@@ -433,7 +460,7 @@ async function loadFiles(entries){ // entries: [{name, blob}]
   // case info
   const proj=entries.find(e=>/\.dentalproject$/i.test(e.name));
   if(proj)showInfo(await proj.blob.text());else $('#info').classList.add('hidden');
-  renderLayers();placeHinge();placeEyes();eyes.visible=$('#eyes').checked;applyHinge();frame('front');status(null);$('#ball').classList.remove('hidden');$('#ballTip').classList.remove('hidden');
+  renderLayers();placeHinge();placeSkull();applyHinge();frame('front');status(null);$('#ball').classList.remove('hidden');$('#ballTip').classList.remove('hidden');
 }
 
 let caseXml='';
@@ -459,7 +486,7 @@ function renderLayers(){
 function clear(){for(const p of parts){p.mesh.geometry.dispose();p.mesh.userData.colour.map?.dispose();root.remove(p.mesh);}parts=[];}
 
 /* ---------- camera ---------- */
-function bounds(){const b=new THREE.Box3();for(const p of parts)if(p.mesh.visible)b.expandByObject(p.mesh);if(b.isEmpty())for(const p of parts)b.expandByObject(p.mesh);return b;}
+function bounds(){const b=new THREE.Box3();for(const p of parts)if(p.mesh.visible)b.expandByObject(p.mesh);if(b.isEmpty())for(const p of parts)b.expandByObject(p.mesh);return skullBox(b);}
 function frame(v){
   if(!parts.length)return;
   if(v==='upper'||v==='lower'){const has=parts.some(p=>p.role===v);if(has)for(const p of parts){p.visible=p.role===v;p.mesh.visible=p.visible;}renderLayers();}
