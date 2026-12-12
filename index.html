@@ -231,17 +231,19 @@ function applyHinge(){
   $('#angv').textContent=angle.toFixed(1)+'°';}
 
 /* ---------- chatter ---------- */
-let actx=null,analyser=null,srcNode=null,micStream=null,level=0,env=0;
+let actx=null,analyser=null,srcNode=null,micStream=null,level=0,env=0,peak=0.015;
 const buf=new Float32Array(1024);
 function chatterAngle(dt){
   const maxA=+$('#maxA').value,sens=+$('#sens').value;let target=0;
   if(analyser){analyser.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length);
-    level=Math.max(0,Math.min(1,(rms-0.006)*sens*2.2));}
+    // auto gain: scale against this source's recent peak, so quiet mics and loud files both use the full range
+    peak=Math.max(rms,peak*Math.pow(0.93,dt),0.015);
+    level=Math.max(0,Math.min(1,(rms-0.15*peak)/(0.7*peak)*(sens/8)));}
   else level=0;
   target=level;const k=target>env?0.55:0.22;env+=(target-env)*k;
   $('#meter i').style.width=(env*100)+'%';
   return env*maxA;}
-function stopChatter(){
+function stopChatter(){peak=0.015;
   micStream?.getTracks().forEach(t=>t.stop());micStream=null;srcNode?.disconnect();srcNode=null;analyser=null;
   if(bufSrc){const b=bufSrc;bufSrc=null;try{b.stop();}catch{}b.disconnect();}
   chatting=false;refreshDynamic();}
