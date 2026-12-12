@@ -31,7 +31,7 @@ p{margin:0}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .btn{min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#18202b;cursor:pointer}
 .btn:hover{border-color:#3a4a5e}
-.btn.on{background:var(--enamel);color:#111;border-color:var(--enamel)}
+.btn:disabled{opacity:.35;cursor:default}.btn.on{background:var(--enamel);color:#111;border-color:var(--enamel)}
 .btn.primary{background:var(--acc);color:#1a0d0a;border-color:var(--acc);font-weight:600}
 label.tg{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer}
 label.tg input{width:18px;height:18px;accent-color:var(--acc)}
@@ -333,7 +333,11 @@ function updateSkull(dt){const up=parts.find(p=>p.role==='upper'),lo=parts.find(
   mand.position.copy(skullAnchor).applyMatrix4(_m);
   const top=skullAnchor.z,bot=mand.position.z-130*skullU;mouth.scale.y=Math.max(1e-3,top-bot);mouth.position.z=(top+bot)/2;mouth.position.x=skullAnchor.x;mouth.position.y=skullAnchor.y+1;
   drawCran(dt);}
-$('#eyes').onchange=e=>{stage.classList.toggle('fun',e.target.checked);if(!e.target.checked){cran.visible=mand.visible=mouth.visible=false;}if(parts.length)frame('front');};
+function lockFront(on){controls.noRotate=on;
+  $('#ball').style.display=on?'none':'';$('#ballTip').style.display=on?'none':'';
+  for(const b of document.querySelectorAll('#views .btn'))if(b.dataset.v!=='front')b.disabled=on;}
+$('#eyes').onchange=e=>{const on=e.target.checked;stage.classList.toggle('fun',on);if(!on){cran.visible=mand.visible=mouth.visible=false;}
+  lockFront(on);if(parts.length)frame('front');};
 const clock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),0.1);
   controls.update();
