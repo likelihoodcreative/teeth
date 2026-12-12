@@ -1,0 +1,12 @@
+{
+ "scan": [
+  "scan-344-UpperJaw.jpg",
+  "scan-344-LowerJaw.jpg",
+  "scan-344-UpperJaw.ply",
+  "scan-344-LowerJaw.ply",
+  "scan-344-TotalJaw0.ply",
+  "scan-344-TotalJaw1.ply",
+  "scan-344.dentalProject"
+ ],
+ "bytes": 30283788
+}

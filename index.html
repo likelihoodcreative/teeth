@@ -46,6 +46,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 #meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0 4px}#meter i{display:block;height:100%;width:0;background:var(--acc)}
 #ball{position:absolute;right:14px;bottom:14px;width:150px;height:150px;border-radius:50%;cursor:grab;touch-action:none;z-index:2}#ball:active{cursor:grabbing}
 #ballTip{position:absolute;right:14px;bottom:162px;width:150px;text-align:center;font-size:12px;color:var(--mute);pointer-events:none;z-index:2}
+.lang{display:flex;gap:4px;margin-bottom:14px}.lang .btn{min-height:34px;padding:4px 12px;font-size:13px}
+.credit{margin-top:6px;font-size:13px;color:var(--mute)}.credit a{color:var(--ink)}
 #status{position:absolute;left:16px;bottom:16px;right:160px;pointer-events:none;font-size:13px;color:var(--mute)}
 #bar{height:3px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden;max-width:320px}
 #bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
@@ -57,66 +59,70 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     <div id="drop">
       <div class="card">
         <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M20 10c-7 0-12 6-12 14 0 8 4 12 6 20 2 7 3 12 7 12 5 0 4-12 11-12s6 12 11 12c4 0 5-5 7-12 2-8 6-12 6-20 0-8-5-14-12-14-5 0-8 3-12 3s-7-3-12-3z" fill="#f4efe6"/><path d="M22 18c3 1 6 2 10 2s7-1 10-2" stroke="#ff8a7a" stroke-width="2" stroke-linecap="round"/></svg>
-        <h2>Drop your scan zip here</h2>
-        <p class="mute">An exocad export (.zip), or loose .ply / .stl / .png files. Everything is read on this device; nothing is uploaded.</p>
+        <h2 data-i18n="dropT">Drop your scan zip here</h2>
+        <p class="mute" data-i18n="dropD">An exocad export (.zip), or loose .ply / .stl / .png files. Everything is read on this device; nothing is uploaded.</p>
         <div class="row" style="justify-content:center;margin-top:18px">
-          <button class="btn primary" id="pick">Choose zip or files</button>
+          <button class="btn primary" id="pick" data-i18n="pick">Choose zip or files</button>
         </div>
         <input type="file" id="file" multiple accept=".zip,.ply,.stl,.png,.jpg,.jpeg,.dentalProject,.matrix4" class="hidden">
       </div>
     </div>
-    <div id="ball" class="hidden" title="Drag to rotate, double-click to reset" role="slider" aria-label="Rotate view"></div><div id="ballTip" class="hidden">Rotate</div>
+    <div id="ball" class="hidden" title="Drag to rotate, double-click to reset" role="slider" aria-label="Rotate view"></div><div id="ballTip" class="hidden" data-i18n="rotate">Rotate</div>
     <div id="status" class="hidden"><span id="msg"></span><div id="bar"><i></i></div></div>
   </div>
   <aside>
     <div>
-      <h1>Dental scan viewer</h1>
-      <p class="mute" style="margin-top:8px">Arch views show one jaw at a time. Drag to rotate, scroll or pinch to zoom, right-drag or two-finger drag to pan. The ball in the corner rotates the view too.</p>
+      <div class="lang" role="group" aria-label="Language"><button class="btn" data-lang="en">EN</button><button class="btn" data-lang="es">ES</button></div>
+      <h1 data-i18n="title">Dental scan viewer</h1>
+      <p class="mute" style="margin-top:8px" data-i18n="help"></p>
+      <p class="credit"><span data-i18n="by">by</span> <a href="https://instagram.com/mxwlsn">@mxwlsn</a></p>
     </div>
     <section>
-      <h2>View</h2>
+      <h2 data-i18n="view">View</h2>
       <div class="row" id="views">
-        <button class="btn" data-v="front">Front</button>
-        <button class="btn" data-v="left">Side 1</button>
-        <button class="btn" data-v="right">Side 2</button>
-        <button class="btn" data-v="upper">Upper arch</button>
-        <button class="btn" data-v="lower">Lower arch</button>
+        <button class="btn" data-v="front" data-i18n="front">Front</button>
+        <button class="btn" data-v="left" data-i18n="side1">Side 1</button>
+        <button class="btn" data-v="right" data-i18n="side2">Side 2</button>
+        <button class="btn" data-v="upper" data-i18n="upperArch">Upper arch</button>
+        <button class="btn" data-v="lower" data-i18n="lowerArch">Lower arch</button>
       </div>
     </section>
     <section>
-      <h2>Layers</h2>
-      <div id="layers"><p class="mute">Load a scan to see its parts.</p></div>
+      <h2 data-i18n="layers">Layers</h2>
+      <div id="layers"><p class="mute" data-i18n="noLayers">Load a scan to see its parts.</p></div>
     </section>
     <section>
-      <h2>Jaw hinge</h2>
-      <label class="sl"><span>Opening <b id="angv">0°</b></span><input type="range" id="ang" min="0" max="35" step="0.5" value="0"></label>
-      <label class="sl"><span>Hinge behind last tooth <b id="backv"></b></span><input type="range" id="back" min="0" max="50" step="1" value="18"></label>
-      <label class="sl"><span>Hinge above bite <b id="hgtv"></b></span><input type="range" id="hgt" min="-10" max="60" step="1" value="28"></label>
-      <label class="tg"><input type="checkbox" id="showHinge"> Show hinge axis</label>
+      <h2 data-i18n="hinge">Jaw hinge</h2>
+      <label class="sl"><span><span data-i18n="opening">Opening</span> <b id="angv">0°</b></span><input type="range" id="ang" min="0" max="35" step="0.5" value="0"></label>
+      <label class="sl"><span><span data-i18n="hBack">Hinge behind last tooth</span> <b id="backv"></b></span><input type="range" id="back" min="0" max="50" step="1" value="18"></label>
+      <label class="sl"><span><span data-i18n="hUp">Hinge above bite</span> <b id="hgtv"></b></span><input type="range" id="hgt" min="-10" max="60" step="1" value="28"></label>
+      <label class="tg"><input type="checkbox" id="showHinge"> <span data-i18n="showHinge">Show hinge axis</span></label>
     </section>
     <section>
-      <h2>Chatter mode</h2>
+      <h2 data-i18n="chatter">Chatter mode</h2>
       <div class="row">
         <button class="btn primary" id="mic">Start mic</button>
+        <button class="btn hidden" id="demoBtn" data-i18n="demoPlay">Play example speech</button>
         <button class="btn" id="recBtn">Play a recording</button>
       </div>
       <input type="file" id="rec" accept="audio/*,video/*" class="hidden">
-      <label class="tg"><input type="checkbox" id="loop" checked> Loop the recording</label>
-      <p class="mute" id="chatMsg" style="margin-top:8px">The lower jaw moves with your voice.</p>
+      <label class="tg"><input type="checkbox" id="loop" checked> <span data-i18n="loop">Loop the recording</span></label>
+      <p class="mute" id="chatMsg" style="margin-top:8px"></p>
+      <p class="mute hidden" id="demoCredit"></p>
       <div id="meter"><i></i></div>
-      <label class="sl"><span>Sensitivity</span><input type="range" id="sens" min="1" max="20" step="0.5" value="8"></label>
-      <label class="sl"><span>Widest opening <b id="maxv">22°</b></span><input type="range" id="maxA" min="5" max="35" step="1" value="22"></label>
+      <label class="sl"><span data-i18n="sens">Sensitivity</span><input type="range" id="sens" min="1" max="20" step="0.5" value="8"></label>
+      <label class="sl"><span><span data-i18n="widest">Widest opening</span> <b id="maxv">22°</b></span><input type="range" id="maxA" min="5" max="35" step="1" value="22"></label>
       <p class="mute" id="said" aria-live="polite"></p>
     </section>
     <section>
-      <label class="tg"><input type="checkbox" id="tex" checked> Show scan colour</label>
+      <label class="tg"><input type="checkbox" id="tex" checked> <span data-i18n="colour">Show scan colour</span></label>
     </section>
     <section id="info" class="hidden">
-      <h2>Case</h2>
+      <h2 data-i18n="case">Case</h2>
       <dl id="dl"></dl>
     </section>
     <section>
-      <button class="btn" id="again">Load another scan</button>
+      <button class="btn" id="again" data-i18n="again">Load another scan</button>
     </section>
   </aside>
 </div>
@@ -129,6 +135,37 @@ import {TrackballControls} from 'three/addons/controls/TrackballControls.js';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 
 const $=s=>document.querySelector(s);
+const I18N={
+en:{title:'Dental scan viewer',help:'Arch views show one jaw at a time. Drag to rotate, scroll or pinch to zoom, right-drag or two-finger drag to pan. The ball in the corner rotates the view too.',by:'by',
+view:'View',front:'Front',side1:'Side 1',side2:'Side 2',upperArch:'Upper arch',lowerArch:'Lower arch',layers:'Layers',noLayers:'Load a scan to see its parts.',
+hinge:'Jaw hinge',opening:'Opening',hBack:'Hinge behind last tooth',hUp:'Hinge above bite',showHinge:'Show hinge axis',
+chatter:'Chatter mode',micStart:'Start mic',micStop:'Stop mic',rec:'Play a recording',recStop:'Stop playback',demoPlay:'Play example speech',loop:'Loop the recording',sens:'Sensitivity',widest:'Widest opening',
+colour:'Show scan colour',case:'Case',again:'Load another scan',dropT:'Drop your scan zip here',dropD:'An exocad export (.zip), or loose .ply / .stl / .png files. Everything is read on this device; nothing is uploaded.',pick:'Choose zip or files',rotate:'Rotate',gFront:'Front',gUp:'Up',gSide:'Side',
+upper:'Upper jaw',lower:'Lower jaw',bite:'Bite scan',other:'Mesh',date:'Date',tray:'Tray',tooth:'Tooth',
+mIdle:'The lower jaw moves with your voice.',mListen:'Listening. Talk and the jaw follows.',mBlocked:"The mic is blocked in this view (Claude's artifact viewer doesn't allow it). Open the hosted copy of this page for live mic, or play a recording.",mNoMic:'No microphone access. Check the browser permission, or play a recording.',
+mStopped:'Stopped.',mDecoding:'Decoding {0}…',mBadAudio:'Could not read the audio in that file. Try an MP3, M4A or WAV.',mPlaying:'Playing {0}',mFinished:'Recording finished.',
+sReading:'Reading {0}',sColour:'Decoding colour for {0}',sUnzip:'Unzipping {0}',sNoMesh:'No .ply or .stl meshes found in that selection.',sFail:'Could not read those files: {0}',sDemo:'Loading the example scan ({0})',
+demoCredit:'Example audio: John F. Kennedy, “We choose to go to the Moon”, Rice University, 1962 (NASA).'},
+es:{title:'Visor de escaneos dentales',help:'Las vistas de arcada muestran un maxilar por vez. Arrastrá para rotar, usá la rueda o pellizcá para hacer zoom, arrastrá con el botón derecho o con dos dedos para desplazar. La bola de la esquina también rota la vista.',by:'por',
+view:'Vista',front:'Frente',side1:'Lado 1',side2:'Lado 2',upperArch:'Arcada superior',lowerArch:'Arcada inferior',layers:'Capas',noLayers:'Cargá un escaneo para ver sus partes.',
+hinge:'Bisagra de la mandíbula',opening:'Apertura',hBack:'Bisagra detrás del último diente',hUp:'Bisagra sobre la mordida',showHinge:'Mostrar eje de la bisagra',
+chatter:'Modo charla',micStart:'Activar micrófono',micStop:'Apagar micrófono',rec:'Reproducir una grabación',recStop:'Detener reproducción',demoPlay:'Reproducir discurso de ejemplo',loop:'Repetir la grabación',sens:'Sensibilidad',widest:'Apertura máxima',
+colour:'Mostrar color del escaneo',case:'Caso',again:'Cargar otro escaneo',dropT:'Soltá acá el zip de tu escaneo',dropD:'Un export de exocad (.zip) o archivos .ply / .stl / .png sueltos. Todo se lee en este dispositivo; no se sube nada.',pick:'Elegir zip o archivos',rotate:'Rotar',gFront:'Frente',gUp:'Arriba',gSide:'Lado',
+upper:'Maxilar superior',lower:'Maxilar inferior',bite:'Registro de mordida',other:'Malla',date:'Fecha',tray:'Bandeja',tooth:'Diente',
+mIdle:'La mandíbula se mueve con tu voz.',mListen:'Escuchando. Hablá y la mandíbula te sigue.',mBlocked:'El micrófono está bloqueado en esta vista (el visor de artifacts de Claude no lo permite). Abrí la copia publicada de esta página para usar el micrófono en vivo, o reproducí una grabación.',mNoMic:'No hay acceso al micrófono. Revisá el permiso del navegador o reproducí una grabación.',
+mStopped:'Detenido.',mDecoding:'Decodificando {0}…',mBadAudio:'No se pudo leer el audio de ese archivo. Probá con MP3, M4A o WAV.',mPlaying:'Reproduciendo {0}',mFinished:'Terminó la grabación.',
+sReading:'Leyendo {0}',sColour:'Decodificando el color de {0}',sUnzip:'Descomprimiendo {0}',sNoMesh:'No se encontraron mallas .ply o .stl en esa selección.',sFail:'No se pudieron leer esos archivos: {0}',sDemo:'Cargando el escaneo de ejemplo ({0})',
+demoCredit:'Audio de ejemplo: John F. Kennedy, “Elegimos ir a la Luna”, Universidad Rice, 1962 (NASA).'}};
+let lang='en';try{lang=localStorage.getItem('sv-lang')||'';}catch{}
+if(!I18N[lang])lang=/^es/i.test(navigator.language||'')?'es':'en';
+const t=(k,...a)=>(I18N[lang][k]??I18N.en[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[i]??'');
+let chatKey=['mIdle'];const chatMsg=(k,...a)=>{chatKey=[k,...a];$('#chatMsg').textContent=t(k,...a);};
+function applyLang(){document.documentElement.lang=lang;document.title=t('title');
+  for(const el of document.querySelectorAll('[data-i18n]'))el.textContent=t(el.dataset.i18n);
+  for(const b of document.querySelectorAll('[data-lang]'))b.classList.toggle('on',b.dataset.lang===lang);
+  $('#chatMsg').textContent=t(...chatKey);$('#demoCredit').textContent=t('demoCredit');
+  if(typeof refreshDynamic==='function')refreshDynamic();}
+for(const b of document.querySelectorAll('[data-lang]'))b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('sv-lang',lang);}catch{}applyLang();};
 const stage=$('#stage');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -154,12 +191,14 @@ const gl2=new THREE.DirectionalLight(0xffffff,1.2);gl2.position.set(1,2,3);gCam.
 const gWorld=new THREE.Group();gScene.add(gWorld);
 gWorld.add(new THREE.Mesh(new THREE.SphereGeometry(1,40,28),new THREE.MeshStandardMaterial({color:0x223040,roughness:.7,transparent:true,opacity:.55,depthWrite:false})));
 for(const [ax,rot] of [[0,[Math.PI/2,0,0]],[1,[0,Math.PI/2,0]],[2,[0,0,0]]]){const r=new THREE.Mesh(new THREE.TorusGeometry(1,0.012,6,64),new THREE.MeshBasicMaterial({color:0x4a5d74}));r.rotation.set(...rot);gWorld.add(r);}
-function lbl(t,c){const cv=document.createElement('canvas');cv.width=128;cv.height=64;const x=cv.getContext('2d');x.font='600 34px Hanken Grotesk, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=c;x.fillText(t,64,34);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.scale.set(1.1,0.55,1);return sp;}
+const ballLabels=[];
+function drawLbl(sp){const {cv,key,c}=sp.userData;const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.font='600 30px Hanken Grotesk, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=c;x.fillText(t(key),cv.width/2,34);sp.material.map.needsUpdate=true;}
+function lbl(key,c){const cv=document.createElement('canvas');cv.width=160;cv.height=64;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.scale.set(1.15,0.46,1);sp.userData={cv,key,c};drawLbl(sp);ballLabels.push(sp);return sp;}
 // exocad frame: -Y = front teeth, +Z = towards upper jaw, X = side to side
-for(const [d,c,t] of [[[0,-1,0],'#f4efe6','Front'],[[0,0,1],'#ff8a7a','Up'],[[1,0,0],'#8fc3ff','Side']]){
+for(const [d,c,t] of [[[0,-1,0],'#f4efe6','gFront'],[[0,0,1],'#ff8a7a','gUp'],[[1,0,0],'#8fc3ff','gSide']]){
   const v=new THREE.Vector3(...d);const a=new THREE.ArrowHelper(v,new THREE.Vector3(),1.05,c,0.22,0.12);gWorld.add(a);
-  const s=lbl(t,c);s.position.copy(v).multiplyScalar(1.2);gWorld.add(s);
+  const s=lbl(t,c);s.position.copy(v).multiplyScalar(1.05);gWorld.add(s);
   const o=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,1,6),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.35}));o.position.copy(v).multiplyScalar(-0.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v);gWorld.add(o);}
 const ball=$('#ball');let drag=null;
 ball.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};ball.setPointerCapture(e.pointerId);e.stopPropagation();});
@@ -205,32 +244,40 @@ function chatterAngle(dt){
 function stopChatter(){
   micStream?.getTracks().forEach(t=>t.stop());micStream=null;srcNode?.disconnect();srcNode=null;analyser=null;
   if(bufSrc){const b=bufSrc;bufSrc=null;try{b.stop();}catch{}b.disconnect();}
-  $('#mic').textContent='Start mic';$('#recBtn').textContent='Play a recording';chatting=false;}
-let chatting=false;
+  chatting=false;refreshDynamic();}
+let chatting=false,chatMode=null,demoBuf=null,demoName='';
+function refreshDynamic(){
+  $('#mic').textContent=t(chatting&&chatMode==='mic'?'micStop':'micStart');
+  $('#recBtn').textContent=t(chatting&&chatMode==='file'?'recStop':'rec');
+  $('#demoBtn').textContent=t(chatting&&chatMode==='demo'?'recStop':'demoPlay');
+  if(parts.length)renderLayers();else renderLayers();
+  if(caseXml)showInfo(caseXml);
+  ballLabels.forEach(drawLbl);}
+$('#demoBtn').onclick=()=>{if(chatting){const was=chatMode;stopChatter();if(was==='demo')return;}if(!demoBuf)return;recBuf=demoBuf;recName=demoName;playRec('demo');};
 function ensureCtx(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();return actx;}
 $('#mic').onclick=async()=>{
-  if(chatting){stopChatter();$('#chatMsg').textContent='Stopped.';return;}
+  if(chatting){const was=chatMode;stopChatter();if(was==='mic'){chatMsg('mStopped');return;}}
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('no mic');
     const ctx=ensureCtx();micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
     srcNode=ctx.createMediaStreamSource(micStream);analyser=ctx.createAnalyser();analyser.fftSize=1024;srcNode.connect(analyser);
-    chatting=true;$('#mic').textContent='Stop mic';$('#chatMsg').textContent='Listening. Talk and the jaw follows.';
+    chatting=true;chatMode='mic';refreshDynamic();chatMsg('mListen');
   }catch(err){
     micStream=null;
-    $('#chatMsg').textContent='The mic is blocked in this view (Claude\'s artifact viewer doesn\'t allow it). Open the hosted copy of this page for live mic, or play a recording.';
+    chatMsg(location.hostname.endsWith('github.io')||location.protocol==='file:'?'mNoMic':'mBlocked');
   }};
-$('#recBtn').onclick=()=>{if(chatting){stopChatter();return;}$('#rec').value='';$('#rec').click();};
+$('#recBtn').onclick=()=>{if(chatting){const was=chatMode;stopChatter();if(was==='file')return;}$('#rec').value='';$('#rec').click();};
 $('#rec').onchange=async e=>{const f=e.target.files[0];if(!f)return;stopChatter();const ctx=ensureCtx();
-  $('#chatMsg').textContent='Decoding '+f.name+'…';
+  chatMsg('mDecoding',f.name);
   try{const ab=await f.arrayBuffer();const buf2=await ctx.decodeAudioData(ab);
-    recBuf=buf2;recName=f.name;playRec();}
-  catch(err){console.error(err);$('#chatMsg').textContent='Could not read the audio in that file. Try an MP3, M4A or WAV.';}};
+    recBuf=buf2;recName=f.name;playRec('file');}
+  catch(err){console.error(err);chatMsg('mBadAudio');}};
 let recBuf=null,recName='',bufSrc=null;
-function playRec(){const ctx=ensureCtx();
+function playRec(mode){const ctx=ensureCtx();
   bufSrc=ctx.createBufferSource();bufSrc.buffer=recBuf;bufSrc.loop=$('#loop').checked;
   analyser=ctx.createAnalyser();analyser.fftSize=1024;bufSrc.connect(analyser);analyser.connect(ctx.destination);
-  bufSrc.onended=()=>{if(bufSrc&&!bufSrc.loop){stopChatter();$('#chatMsg').textContent='Recording finished.';}};
-  bufSrc.start();chatting=true;$('#recBtn').textContent='Stop playback';$('#chatMsg').textContent='Playing '+recName;}
+  bufSrc.onended=()=>{if(bufSrc&&!bufSrc.loop){stopChatter();chatMsg('mFinished');}};
+  bufSrc.start();chatting=true;chatMode=mode;refreshDynamic();chatMsg('mPlaying',recName);}
 $('#loop').onchange=e=>{if(bufSrc)bufSrc.loop=e.target.checked;};
 
 const clock=new THREE.Clock();
@@ -322,7 +369,6 @@ function role(name){const n=name.toLowerCase();
   if(/upper|maxill|oberkiefer|\bup\b|_u\./.test(n))return 'upper';
   if(/lower|mandib|unterkiefer|\blow\b|_l\./.test(n))return 'lower';
   if(/total|bite|buccal|biss/.test(n))return 'bite';return 'other';}
-const label={upper:'Upper jaw',lower:'Lower jaw',bite:'Bite scan',other:'Mesh'};
 
 async function loadFiles(entries){ // entries: [{name, blob}]
   const byName=new Map(entries.map(e=>[e.name.split('/').pop(),e]));
@@ -330,17 +376,17 @@ async function loadFiles(entries){ // entries: [{name, blob}]
   // prefer PLY over STL with the same stem
   const stems=new Map();for(const m of meshes){const s=m.name.split('/').pop().replace(/\.(ply|stl)$/i,'');const cur=stems.get(s);if(!cur||/\.ply$/i.test(m.name))stems.set(s,m);}
   const list=[...stems.values()];
-  if(!list.length){status('No .ply or .stl meshes found in that selection.',0);return;}
+  if(!list.length){status(t('sNoMesh'),0);return;}
   clear();$('#drop').classList.add('hidden');
   let i=0;
   for(const m of list){
     const fname=m.name.split('/').pop();
-    status(`Reading ${fname}`,i/list.length);await tick();
+    status(t('sReading',fname),i/list.length);await tick();
     const buf=await m.blob.arrayBuffer();let geo,tex=null;
     if(/\.stl$/i.test(fname)){geo=new STLLoader().parse(buf);geo.computeVertexNormals();}
     else{const r=parsePLY(buf);geo=r.geometry;
-      if(r.texFile&&geo.getAttribute('uv')){const t=byName.get(r.texFile.split(/[\\/]/).pop());
-        if(t){status(`Decoding colour for ${fname}`,(i+.5)/list.length);await tick();tex=await loadTexture(t.blob);}}}
+      if(r.texFile&&geo.getAttribute('uv')){const te=byName.get(r.texFile.split(/[\\/]/).pop());
+        if(te){status(t('sColour',fname),(i+.5)/list.length);await tick();tex=await loadTexture(te.blob);}}}
     const r=role(fname);
     const plain=new THREE.MeshStandardMaterial({color:r==='bite'?0x9fb7d0:0xe9e2d6,roughness:.55,metalness:0,side:THREE.DoubleSide,vertexColors:!!geo.getAttribute('color')});
     const colour=tex?new THREE.MeshStandardMaterial({map:tex,roughness:.6,metalness:0,side:THREE.DoubleSide}):plain;
@@ -356,23 +402,24 @@ async function loadFiles(entries){ // entries: [{name, blob}]
   renderLayers();placeHinge();applyHinge();frame('front');status(null);$('#ball').classList.remove('hidden');$('#ballTip').classList.remove('hidden');
 }
 
-function showInfo(xml){
+let caseXml='';
+function showInfo(xml){caseXml=xml;
   try{const d=new DOMParser().parseFromString(xml,'text/xml');const rows=[];
-    const dt=d.querySelector('DateTime')?.textContent;if(dt)rows.push(['Date',new Date(dt).toLocaleString()]);
-    const tray=d.querySelector('TrayNo')?.textContent;if(tray)rows.push(['Tray',tray]);
-    for(const t of d.querySelectorAll('Teeth > Tooth')){const n=t.querySelector('Number')?.textContent;const ty=(t.querySelector('ReconstructionType')?.textContent||'').replace(/([a-z])([A-Z])/g,'$1 $2');
-      const mat=t.querySelector('MaterialName')?.textContent||'';rows.push([`Tooth ${n}`,[ty,mat].filter(Boolean).join(', ')]);}
+    const dt=d.querySelector('DateTime')?.textContent;if(dt)rows.push([t('date'),new Date(dt).toLocaleString(lang==='es'?'es-AR':'en-GB')]);
+    const tray=d.querySelector('TrayNo')?.textContent;if(tray)rows.push([t('tray'),tray]);
+    for(const th of d.querySelectorAll('Teeth > Tooth')){const n=th.querySelector('Number')?.textContent;const ty=(th.querySelector('ReconstructionType')?.textContent||'').replace(/([a-z])([A-Z])/g,'$1 $2');
+      const mat=th.querySelector('MaterialName')?.textContent||'';rows.push([`${t('tooth')} ${n}`,[ty,mat].filter(Boolean).join(', ')]);}
     const dl=$('#dl');dl.textContent='';for(const [a,b] of rows){const x=document.createElement('dt');x.textContent=a;const y=document.createElement('dd');y.textContent=b;dl.append(x,y);}
     $('#info').classList.toggle('hidden',!rows.length);
   }catch{ $('#info').classList.add('hidden'); }
 }
 
 function renderLayers(){
-  const box=$('#layers');box.textContent='';
+  const box=$('#layers');box.textContent='';if(!parts.length){const q=document.createElement('p');q.className='mute';q.dataset.i18n='noLayers';q.textContent=t('noLayers');box.append(q);return;}
   parts.forEach((p,i)=>{const l=document.createElement('label');l.className='tg';const c=document.createElement('input');c.type='checkbox';c.checked=p.visible;
     c.onchange=()=>{p.visible=c.checked;p.mesh.visible=c.checked;};
     const s=document.createElement('span');const dup=parts.filter(q=>q.role===p.role).length>1;
-    s.textContent=label[p.role]+(dup?` ${parts.filter(q=>q.role===p.role).indexOf(p)+1}`:'');s.title=p.name;l.append(c,s);box.append(l);});
+    s.textContent=t(p.role)+(dup?` ${parts.filter(q=>q.role===p.role).indexOf(p)+1}`:'');s.title=p.name;l.append(c,s);box.append(l);});
 }
 
 function clear(){for(const p of parts){p.mesh.geometry.dispose();p.mesh.userData.colour.map?.dispose();root.remove(p.mesh);}parts=[];}
@@ -399,12 +446,12 @@ function frame(v){
 async function fromFileList(files){
   const entries=[];
   for(const f of files){
-    if(/\.zip$/i.test(f.name)){status(`Unzipping ${f.name}`,0.02);await tick();
+    if(/\.zip$/i.test(f.name)){status(t('sUnzip',f.name),0.02);await tick();
       const z=await JSZip.loadAsync(f);for(const [n,e] of Object.entries(z.files)){if(e.dir||/__MACOSX|\/\._/.test(n))continue;
         if(/\.(ply|stl|png|jpe?g|dentalproject)$/i.test(n))entries.push({name:n,blob:await e.async('blob')});}}
     else entries.push({name:f.name,blob:f});
   }
-  try{await loadFiles(entries);}catch(err){console.error(err);status('Could not read those files: '+err.message,0);$('#drop').classList.remove('hidden');}
+  try{await loadFiles(entries);}catch(err){console.error(err);status(t('sFail',err.message),0);$('#drop').classList.remove('hidden');}
 }
 $('#pick').onclick=()=>$('#file').click();
 $('#again').onclick=()=>{$('#drop').classList.remove('hidden');$('#file').value='';$('#file').click();};
@@ -419,6 +466,22 @@ $('#back').oninput=$('#hgt').oninput=()=>placeHinge();
 $('#showHinge').onchange=e=>{hingeG.visible=e.target.checked;};
 $('#maxA').oninput=e=>{$('#maxv').textContent=e.target.value+'°';};
 $('#tex').onchange=e=>{for(const p of parts)p.mesh.material=e.target.checked?p.mesh.userData.colour:p.mesh.userData.plain;};
+/* ---------- example scan when hosted (demo/manifest.json) ---------- */
+async function fetchBlob(url,onp){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);
+  const total=+r.headers.get('content-length')||0;if(!r.body||!total){const b=await r.blob();onp(b.size);return b;}
+  const rd=r.body.getReader(),chunks=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;onp(value.length);}return new Blob(chunks);}
+async function loadDemo(){
+  if(!/^https?:$/.test(location.protocol))return;
+  let m;try{const r=await fetch('demo/manifest.json',{cache:'no-cache'});if(!r.ok)return;m=await r.json();}catch{return;}
+  if(m.audio){fetchBlob('demo/'+m.audio,()=>{}).then(b=>b.arrayBuffer()).then(ab=>ensureCtxQuiet().decodeAudioData(ab)).then(buf=>{demoBuf=buf;demoName=m.audioTitle||m.audio;$('#demoBtn').classList.remove('hidden');$('#demoCredit').classList.remove('hidden');}).catch(e=>console.warn('demo audio',e));}
+  if(!Array.isArray(m.scan)||parts.length)return;
+  const total=m.bytes||0;let got=0;const mb=n=>(n/1048576).toFixed(0)+' MB';
+  $('#drop').classList.add('hidden');status(t('sDemo',total?mb(total):'…'),0);
+  try{const entries=[];for(const f of m.scan){const b=await fetchBlob('demo/'+f,n=>{got+=n;status(t('sDemo',total?mb(got)+' / '+mb(total):mb(got)),total?got/total*0.6:0);});entries.push({name:f,blob:b});}
+    if(!parts.length)await loadFiles(entries);}
+  catch(e){console.warn('demo',e);status(null);$('#drop').classList.remove('hidden');}}
+function ensureCtxQuiet(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();return actx;}
+applyLang();loadDemo();
 window.__viewer={loadFiles,frame,parts:()=>parts,setAngle:a=>{manualAngle=a;},orbitBy};
 </script>
 </body>

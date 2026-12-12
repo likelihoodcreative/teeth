@@ -12,6 +12,12 @@ A 3D viewer for intraoral dental scans that runs entirely in your browser. Drop 
 - Jaw hinge: swing the lower jaw open around an adjustable axis behind the back teeth
 - Chatter mode: the jaw follows your microphone in real time, or a looping voice recording
 - Case details (date, tray, planned restorations) read from the `.dentalProject` file
+- English and Spanish interface
+- Loads an example scan from `demo/` when hosted; drop your own zip to replace it
+
+## Example files
+
+`demo/manifest.json` lists what loads by default: `scan` (meshes, textures, project file), `bytes` (total, for the progress bar) and optionally `audio` / `audioTitle` for the example speech. Textures in `demo/` are 4096 px JPEGs converted from the exocad PNGs to keep the page light.
 
 ## Notes
 
