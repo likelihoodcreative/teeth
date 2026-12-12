@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dental scan viewer</title>
 <meta name="claude:search" content="A browser-based 3D viewer for intraoral dental scans. Drop an exocad export zip (or loose PLY and STL files) and it renders the upper and lower jaw in full colour, with trackball controls, a rotate ball for orientation, view presets, a jaw hinge that swings the lower jaw open, and a chatter mode that moves the jaw with your voice (live mic where the browser allows it) or a looping recording. All files are read locally in the browser and nothing is uploaded. Similar to the 3D viewers bundled with intraoral scanner software.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,6 +50,10 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 .lang{display:flex;gap:4px;margin-bottom:14px}.lang .btn{min-height:34px;padding:4px 12px;font-size:13px}
 .credit{margin-top:6px;font-size:13px;color:var(--mute)}.credit a{color:var(--ink)}
 @media (pointer:coarse) and (max-width:500px),(pointer:coarse) and (max-height:500px){#ball,#ballTip{display:none!important}}
+#fullBtn{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:3;background:rgba(18,24,32,.82);backdrop-filter:blur(6px)}
+#stage.fun #fullBtn{background:rgba(255,255,255,.85);color:#111;border-color:#999}
+body.full #app{grid-template-columns:1fr;grid-template-rows:1fr;height:100dvh}body.full aside{display:none}
+aside{padding-right:max(20px,env(safe-area-inset-right))}
 #status{position:absolute;left:16px;bottom:16px;right:160px;pointer-events:none;font-size:13px;color:var(--mute)}
 #bar{height:3px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden;max-width:320px}
 #bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
@@ -69,6 +73,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
         <input type="file" id="file" multiple accept=".zip,.ply,.stl,.png,.jpg,.jpeg,.dentalProject,.matrix4" class="hidden">
       </div>
     </div>
+    <button class="btn" id="fullBtn" hidden>Fill screen</button>
     <div id="ball" class="hidden" title="Drag to rotate, double-click to reset" role="slider" aria-label="Rotate view"></div><div id="ballTip" class="hidden" data-i18n="rotate">Rotate</div>
     <div id="status" class="hidden"><span id="msg"></span><div id="bar"><i></i></div></div>
   </div>
@@ -145,7 +150,7 @@ en:{title:'Dental scan viewer',help:'Arch views show one jaw at a time. Drag to 
 view:'View',front:'Front',side1:'Side 1',side2:'Side 2',upperArch:'Upper arch',lowerArch:'Lower arch',layers:'Layers',noLayers:'Load a scan to see its parts.',
 hinge:'Jaw hinge',opening:'Opening',hBack:'Hinge behind last tooth',hUp:'Hinge above bite',showHinge:'Show hinge axis',
 chatter:'Chatter mode',micStart:'Start mic',micStop:'Stop mic',rec:'Play a recording',recStop:'Stop playback',demoPlay:'Play example',loop:'Loop the audio',sens:'Sensitivity',widest:'Widest opening',
-colour:'Show scan colour',case:'Case',again:'Load new scan',dropT:'Drop your scan zip here',dropD:'An exocad export (.zip), or loose .ply / .stl / .png files. Everything is read on this device; nothing is uploaded.',pick:'Choose zip or files',rotate:'Rotate',eyes:'Skull mode',gFront:'Front',gUp:'Up',gSide:'Side',
+colour:'Show scan colour',case:'Case',again:'Load new scan',dropT:'Drop your scan zip here',dropD:'An exocad export (.zip), or loose .ply / .stl / .png files. Everything is read on this device; nothing is uploaded.',pick:'Choose zip or files',rotate:'Rotate',full:'Fill screen',exitFull:'Exit full screen',eyes:'Skull mode',gFront:'Front',gUp:'Up',gSide:'Side',
 upper:'Upper jaw',lower:'Lower jaw',bite:'Bite scan',other:'Mesh',date:'Date',tray:'Tray',tooth:'Tooth',
 mIdle:'The lower jaw moves with your voice.',mListen:'Listening. Talk and the jaw follows.',mBlocked:"The mic is blocked in this view (Claude's artifact viewer doesn't allow it). Open the hosted copy of this page for live mic, or play a recording.",mNoMic:'No microphone access. Check the browser permission, or play a recording.',
 mStopped:'Stopped.',mDecoding:'Decoding {0}…',mBadAudio:'Could not read the audio in that file. Try an MP3, M4A or WAV.',mPlaying:'Playing {0}',mFinished:'Recording finished.',
@@ -155,7 +160,7 @@ es:{title:'Visor de escaneos dentales',help:'Las vistas de arcada muestran un ma
 view:'Vista',front:'Frente',side1:'Lado 1',side2:'Lado 2',upperArch:'Arcada superior',lowerArch:'Arcada inferior',layers:'Capas',noLayers:'Cargá un escaneo para ver sus partes.',
 hinge:'Bisagra de la mandíbula',opening:'Apertura',hBack:'Bisagra detrás del último diente',hUp:'Bisagra sobre la mordida',showHinge:'Mostrar eje de la bisagra',
 chatter:'Modo charla',micStart:'Activar micrófono',micStop:'Apagar micrófono',rec:'Reproducir una grabación',recStop:'Detener reproducción',demoPlay:'Reproducir ejemplo',loop:'Repetir el audio',sens:'Sensibilidad',widest:'Apertura máxima',
-colour:'Mostrar color del escaneo',case:'Caso',again:'Cargar nuevo escaneo',dropT:'Soltá acá el zip de tu escaneo',dropD:'Un export de exocad (.zip) o archivos .ply / .stl / .png sueltos. Todo se lee en este dispositivo; no se sube nada.',pick:'Elegir zip o archivos',rotate:'Rotar',eyes:'Modo calavera',gFront:'Frente',gUp:'Arriba',gSide:'Lado',
+colour:'Mostrar color del escaneo',case:'Caso',again:'Cargar nuevo escaneo',dropT:'Soltá acá el zip de tu escaneo',dropD:'Un export de exocad (.zip) o archivos .ply / .stl / .png sueltos. Todo se lee en este dispositivo; no se sube nada.',pick:'Elegir zip o archivos',rotate:'Rotar',full:'Pantalla completa',exitFull:'Salir',eyes:'Modo calavera',gFront:'Frente',gUp:'Arriba',gSide:'Lado',
 upper:'Maxilar superior',lower:'Maxilar inferior',bite:'Registro de mordida',other:'Malla',date:'Fecha',tray:'Bandeja',tooth:'Diente',
 mIdle:'La mandíbula se mueve con tu voz.',mListen:'Escuchando. Hablá y la mandíbula te sigue.',mBlocked:'El micrófono está bloqueado en esta vista (el visor de artifacts de Claude no lo permite). Abrí la copia publicada de esta página para usar el micrófono en vivo, o reproducí una grabación.',mNoMic:'No hay acceso al micrófono. Revisá el permiso del navegador o reproducí una grabación.',
 mStopped:'Detenido.',mDecoding:'Decodificando {0}…',mBadAudio:'No se pudo leer el audio de ese archivo. Probá con MP3, M4A o WAV.',mPlaying:'Reproduciendo {0}',mFinished:'Terminó la grabación.',
@@ -261,7 +266,7 @@ function refreshDynamic(){
   $('#demoBtn').textContent=t(chatting&&chatMode==='demo'?'recStop':'demoPlay');
   if(parts.length)renderLayers();else renderLayers();
   if(caseXml)showInfo(caseXml);
-  ballLabels.forEach(drawLbl);}
+  ballLabels.forEach(drawLbl);if(typeof updateFullBtn==='function')updateFullBtn();}
 $('#demoBtn').onclick=()=>{if(chatting){const was=chatMode;stopChatter();if(was==='demo')return;}if(!demoBuf)return;recBuf=demoBuf;recName=demoName;playRec('demo');};
 function ensureCtx(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();return actx;}
 $('#mic').onclick=async()=>{
@@ -339,6 +344,14 @@ function updateSkull(dt){const up=parts.find(p=>p.role==='upper'),lo=parts.find(
 function lockFront(on){controls.noRotate=on;
   $('#ball').style.display=on?'none':'';$('#ballTip').style.display=on?'none':'';
   for(const b of document.querySelectorAll('#views .btn'))if(b.dataset.v!=='front')b.disabled=on;}
+/* ---------- fill screen (phones in landscape) ---------- */
+const landMQ=matchMedia('(orientation:landscape)');
+function setFull(on){document.body.classList.toggle('full',on);updateFullBtn();requestAnimationFrame(()=>{resize();refit();});}
+function updateFullBtn(){const on=document.body.classList.contains('full');const ok=phoneMQ.matches&&landMQ.matches&&parts.length>0;
+  if(on&&!ok){document.body.classList.remove('full');requestAnimationFrame(()=>{resize();refit();});}
+  $('#fullBtn').hidden=!ok;$('#fullBtn').textContent=t(document.body.classList.contains('full')?'exitFull':'full');}
+$('#fullBtn').onclick=()=>setFull(!document.body.classList.contains('full'));
+for(const mq of [landMQ,phoneMQ])mq.addEventListener('change',updateFullBtn);
 $('#eyes').onchange=e=>{const on=e.target.checked;stage.classList.toggle('fun',on);if(!on){cran.visible=mand.visible=mouth.visible=false;}
   lockFront(on);if(parts.length)frame('front');};
 const clock=new THREE.Clock();
@@ -460,7 +473,7 @@ async function loadFiles(entries){ // entries: [{name, blob}]
   // case info
   const proj=entries.find(e=>/\.dentalproject$/i.test(e.name));
   if(proj)showInfo(await proj.blob.text());else $('#info').classList.add('hidden');
-  renderLayers();placeHinge();placeSkull();applyHinge();frame('front');status(null);$('#ball').classList.remove('hidden');$('#ballTip').classList.remove('hidden');
+  renderLayers();placeHinge();placeSkull();applyHinge();updateFullBtn();frame('front');status(null);$('#ball').classList.remove('hidden');$('#ballTip').classList.remove('hidden');
 }
 
 let caseXml='';
@@ -487,19 +500,25 @@ function clear(){for(const p of parts){p.mesh.geometry.dispose();p.mesh.userData
 
 /* ---------- camera ---------- */
 function bounds(){const b=new THREE.Box3();for(const p of parts)if(p.mesh.visible)b.expandByObject(p.mesh);if(b.isEmpty())for(const p of parts)b.expandByObject(p.mesh);return skullBox(b);}
+// place the camera along dir so the visible parts just fill the canvas at its current aspect
+function fitView(dir,up){
+  const b=bounds(),c=b.getCenter(new THREE.Vector3());dir=dir.clone().normalize();
+  const upv=up.clone().sub(dir.clone().multiplyScalar(up.dot(dir))).normalize(),right=new THREE.Vector3().crossVectors(dir,upv).negate();
+  const tV=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),tH=tV*camera.aspect;let d=0;
+  for(let i=0;i<8;i++){const p=new THREE.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).sub(c);
+    d=Math.max(d,p.dot(dir)+Math.max(Math.abs(p.dot(right))/tH,Math.abs(p.dot(upv))/tV));}
+  d*=1.08;camera.up.copy(upv);camera.position.copy(c).addScaledVector(dir,d);camera.near=d/100;camera.far=d*10;camera.updateProjectionMatrix();
+  controls.target.copy(c);camera.lookAt(c);controls.update();}
+function refit(){if(!parts.length)return;fitView(camera.position.clone().sub(controls.target),camera.up.clone());}
 function frame(v){
   if(!parts.length)return;
   if(v==='upper'||v==='lower'){const has=parts.some(p=>p.role===v);if(has)for(const p of parts){p.visible=p.role===v;p.mesh.visible=p.visible;}renderLayers();}
   else if(lastArch){for(const p of parts){p.visible=p.role!=='bite'||!parts.some(q=>q.role==='upper'||q.role==='lower');p.mesh.visible=p.visible;}renderLayers();}
   lastArch=v==='upper'||v==='lower';
-  const b=bounds(),c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()*0.5;
-  const d=r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.05;
   // exocad frame: +Z points to the upper jaw, -Y towards the patient's front teeth
   const dirs={front:[0,-1,0.05],left:[1,-0.15,0.05],right:[-1,-0.15,0.05],upper:[0,-0.05,-1],lower:[0,-0.05,1]};
   const ups={front:[0,0,1],left:[0,0,1],right:[0,0,1],upper:[0,-1,0],lower:[0,-1,0]};
-  const dir=new THREE.Vector3(...dirs[v]).normalize();
-  camera.up.set(...ups[v]);camera.position.copy(c).addScaledVector(dir,d);camera.near=d/100;camera.far=d*10;camera.updateProjectionMatrix();
-  controls.target.copy(c);camera.lookAt(c);controls.update();
+  fitView(new THREE.Vector3(...dirs[v]).normalize(),new THREE.Vector3(...ups[v]));
   for(const b of document.querySelectorAll('#views .btn'))b.classList.toggle('on',b.dataset.v===v);
 }
 
