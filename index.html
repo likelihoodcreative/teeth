@@ -103,13 +103,13 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     </section>
     <section>
       <h2 data-i18n="chatter">Chatter mode</h2>
+      <button class="btn primary hidden" id="demoBtn" data-i18n="demoPlay" style="width:100%">Play example</button>
+      <label class="tg"><input type="checkbox" id="loop" checked> <span data-i18n="loop">Loop the audio</span></label>
       <div class="row">
-        <button class="btn primary" id="mic">Start mic</button>
-        <button class="btn hidden" id="demoBtn" data-i18n="demoPlay">Play example speech</button>
+        <button class="btn" id="mic">Start mic</button>
         <button class="btn" id="recBtn">Play a recording</button>
       </div>
       <input type="file" id="rec" accept="audio/*,video/*" class="hidden">
-      <label class="tg"><input type="checkbox" id="loop" checked> <span data-i18n="loop">Loop the recording</span></label>
       <p class="mute" id="chatMsg" style="margin-top:8px"></p>
       <p class="mute hidden" id="demoCredit"></p>
       <div id="meter"><i></i></div>
@@ -139,7 +139,7 @@ const I18N={
 en:{title:'Dental scan viewer',help:'Arch views show one jaw at a time. Drag to rotate, scroll or pinch to zoom, right-drag or two-finger drag to pan. The ball in the corner rotates the view too.',by:'by',
 view:'View',front:'Front',side1:'Side 1',side2:'Side 2',upperArch:'Upper arch',lowerArch:'Lower arch',layers:'Layers',noLayers:'Load a scan to see its parts.',
 hinge:'Jaw hinge',opening:'Opening',hBack:'Hinge behind last tooth',hUp:'Hinge above bite',showHinge:'Show hinge axis',
-chatter:'Chatter mode',micStart:'Start mic',micStop:'Stop mic',rec:'Play a recording',recStop:'Stop playback',demoPlay:'Play example speech',loop:'Loop the recording',sens:'Sensitivity',widest:'Widest opening',
+chatter:'Chatter mode',micStart:'Start mic',micStop:'Stop mic',rec:'Play a recording',recStop:'Stop playback',demoPlay:'Play example',loop:'Loop the audio',sens:'Sensitivity',widest:'Widest opening',
 colour:'Show scan colour',case:'Case',again:'Load new scan',dropT:'Drop your scan zip here',dropD:'An exocad export (.zip), or loose .ply / .stl / .png files. Everything is read on this device; nothing is uploaded.',pick:'Choose zip or files',rotate:'Rotate',gFront:'Front',gUp:'Up',gSide:'Side',
 upper:'Upper jaw',lower:'Lower jaw',bite:'Bite scan',other:'Mesh',date:'Date',tray:'Tray',tooth:'Tooth',
 mIdle:'The lower jaw moves with your voice.',mListen:'Listening. Talk and the jaw follows.',mBlocked:"The mic is blocked in this view (Claude's artifact viewer doesn't allow it). Open the hosted copy of this page for live mic, or play a recording.",mNoMic:'No microphone access. Check the browser permission, or play a recording.',
@@ -149,7 +149,7 @@ demoCredit:'Example audio: John F. Kennedy, “We choose to go to the Moon”, R
 es:{title:'Visor de escaneos dentales',help:'Las vistas de arcada muestran un maxilar por vez. Arrastrá para rotar, usá la rueda o pellizcá para hacer zoom, arrastrá con el botón derecho o con dos dedos para desplazar. La bola de la esquina también rota la vista.',by:'por',
 view:'Vista',front:'Frente',side1:'Lado 1',side2:'Lado 2',upperArch:'Arcada superior',lowerArch:'Arcada inferior',layers:'Capas',noLayers:'Cargá un escaneo para ver sus partes.',
 hinge:'Bisagra de la mandíbula',opening:'Apertura',hBack:'Bisagra detrás del último diente',hUp:'Bisagra sobre la mordida',showHinge:'Mostrar eje de la bisagra',
-chatter:'Modo charla',micStart:'Activar micrófono',micStop:'Apagar micrófono',rec:'Reproducir una grabación',recStop:'Detener reproducción',demoPlay:'Reproducir discurso de ejemplo',loop:'Repetir la grabación',sens:'Sensibilidad',widest:'Apertura máxima',
+chatter:'Modo charla',micStart:'Activar micrófono',micStop:'Apagar micrófono',rec:'Reproducir una grabación',recStop:'Detener reproducción',demoPlay:'Reproducir ejemplo',loop:'Repetir el audio',sens:'Sensibilidad',widest:'Apertura máxima',
 colour:'Mostrar color del escaneo',case:'Caso',again:'Cargar nuevo escaneo',dropT:'Soltá acá el zip de tu escaneo',dropD:'Un export de exocad (.zip) o archivos .ply / .stl / .png sueltos. Todo se lee en este dispositivo; no se sube nada.',pick:'Elegir zip o archivos',rotate:'Rotar',gFront:'Frente',gUp:'Arriba',gSide:'Lado',
 upper:'Maxilar superior',lower:'Maxilar inferior',bite:'Registro de mordida',other:'Malla',date:'Fecha',tray:'Bandeja',tooth:'Diente',
 mIdle:'La mandíbula se mueve con tu voz.',mListen:'Escuchando. Hablá y la mandíbula te sigue.',mBlocked:'El micrófono está bloqueado en esta vista (el visor de artifacts de Claude no lo permite). Abrí la copia publicada de esta página para usar el micrófono en vivo, o reproducí una grabación.',mNoMic:'No hay acceso al micrófono. Revisá el permiso del navegador o reproducí una grabación.',
