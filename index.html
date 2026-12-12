@@ -78,6 +78,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <p class="credit"><span data-i18n="by">by</span> <a href="https://instagram.com/mxwlsn">@mxwlsn</a></p>
     </div>
     <section>
+      <button class="btn primary" id="again" data-i18n="again">Load another scan</button>
+    </section>
+    <section>
       <h2 data-i18n="view">View</h2>
       <div class="row" id="views">
         <button class="btn" data-v="front" data-i18n="front">Front</button>
@@ -121,9 +124,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <h2 data-i18n="case">Case</h2>
       <dl id="dl"></dl>
     </section>
-    <section>
-      <button class="btn" id="again" data-i18n="again">Load another scan</button>
-    </section>
   </aside>
 </div>
 
@@ -140,7 +140,7 @@ en:{title:'Dental scan viewer',help:'Arch views show one jaw at a time. Drag to 
 view:'View',front:'Front',side1:'Side 1',side2:'Side 2',upperArch:'Upper arch',lowerArch:'Lower arch',layers:'Layers',noLayers:'Load a scan to see its parts.',
 hinge:'Jaw hinge',opening:'Opening',hBack:'Hinge behind last tooth',hUp:'Hinge above bite',showHinge:'Show hinge axis',
 chatter:'Chatter mode',micStart:'Start mic',micStop:'Stop mic',rec:'Play a recording',recStop:'Stop playback',demoPlay:'Play example speech',loop:'Loop the recording',sens:'Sensitivity',widest:'Widest opening',
-colour:'Show scan colour',case:'Case',again:'Load another scan',dropT:'Drop your scan zip here',dropD:'An exocad export (.zip), or loose .ply / .stl / .png files. Everything is read on this device; nothing is uploaded.',pick:'Choose zip or files',rotate:'Rotate',gFront:'Front',gUp:'Up',gSide:'Side',
+colour:'Show scan colour',case:'Case',again:'Load new scan',dropT:'Drop your scan zip here',dropD:'An exocad export (.zip), or loose .ply / .stl / .png files. Everything is read on this device; nothing is uploaded.',pick:'Choose zip or files',rotate:'Rotate',gFront:'Front',gUp:'Up',gSide:'Side',
 upper:'Upper jaw',lower:'Lower jaw',bite:'Bite scan',other:'Mesh',date:'Date',tray:'Tray',tooth:'Tooth',
 mIdle:'The lower jaw moves with your voice.',mListen:'Listening. Talk and the jaw follows.',mBlocked:"The mic is blocked in this view (Claude's artifact viewer doesn't allow it). Open the hosted copy of this page for live mic, or play a recording.",mNoMic:'No microphone access. Check the browser permission, or play a recording.',
 mStopped:'Stopped.',mDecoding:'Decoding {0}…',mBadAudio:'Could not read the audio in that file. Try an MP3, M4A or WAV.',mPlaying:'Playing {0}',mFinished:'Recording finished.',
@@ -150,7 +150,7 @@ es:{title:'Visor de escaneos dentales',help:'Las vistas de arcada muestran un ma
 view:'Vista',front:'Frente',side1:'Lado 1',side2:'Lado 2',upperArch:'Arcada superior',lowerArch:'Arcada inferior',layers:'Capas',noLayers:'Cargá un escaneo para ver sus partes.',
 hinge:'Bisagra de la mandíbula',opening:'Apertura',hBack:'Bisagra detrás del último diente',hUp:'Bisagra sobre la mordida',showHinge:'Mostrar eje de la bisagra',
 chatter:'Modo charla',micStart:'Activar micrófono',micStop:'Apagar micrófono',rec:'Reproducir una grabación',recStop:'Detener reproducción',demoPlay:'Reproducir discurso de ejemplo',loop:'Repetir la grabación',sens:'Sensibilidad',widest:'Apertura máxima',
-colour:'Mostrar color del escaneo',case:'Caso',again:'Cargar otro escaneo',dropT:'Soltá acá el zip de tu escaneo',dropD:'Un export de exocad (.zip) o archivos .ply / .stl / .png sueltos. Todo se lee en este dispositivo; no se sube nada.',pick:'Elegir zip o archivos',rotate:'Rotar',gFront:'Frente',gUp:'Arriba',gSide:'Lado',
+colour:'Mostrar color del escaneo',case:'Caso',again:'Cargar nuevo escaneo',dropT:'Soltá acá el zip de tu escaneo',dropD:'Un export de exocad (.zip) o archivos .ply / .stl / .png sueltos. Todo se lee en este dispositivo; no se sube nada.',pick:'Elegir zip o archivos',rotate:'Rotar',gFront:'Frente',gUp:'Arriba',gSide:'Lado',
 upper:'Maxilar superior',lower:'Maxilar inferior',bite:'Registro de mordida',other:'Malla',date:'Fecha',tray:'Bandeja',tooth:'Diente',
 mIdle:'La mandíbula se mueve con tu voz.',mListen:'Escuchando. Hablá y la mandíbula te sigue.',mBlocked:'El micrófono está bloqueado en esta vista (el visor de artifacts de Claude no lo permite). Abrí la copia publicada de esta página para usar el micrófono en vivo, o reproducí una grabación.',mNoMic:'No hay acceso al micrófono. Revisá el permiso del navegador o reproducí una grabación.',
 mStopped:'Detenido.',mDecoding:'Decodificando {0}…',mBadAudio:'No se pudo leer el audio de ese archivo. Probá con MP3, M4A o WAV.',mPlaying:'Reproduciendo {0}',mFinished:'Terminó la grabación.',
