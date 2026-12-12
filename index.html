@@ -307,7 +307,7 @@ function placeSkull(){const up=new THREE.Box3(),lo=new THREE.Box3();
   // dark mouth interior, set further back so the jaws draw over it
   mouth.scale.set(310*skullU,(RAISE+130)*skullU,1);mouth.position.set(skullAnchor.x,skullAnchor.y+1,occ+(RAISE-130)*skullU/2);drawMand();}
 function skullBox(b){if(!$('#eyes').checked||!parts.length)return b;const u=skullU,a=skullAnchor;
-  b.expandByPoint(new THREE.Vector3(a.x-300*u,a.y,a.z+560*u));b.expandByPoint(new THREE.Vector3(a.x+300*u,a.y,a.z-280*u));return b;}
+  b.expandByPoint(new THREE.Vector3(a.x-150*u,a.y,a.z+(560-180)*u));return b;}
 const INK='#111';
 function drawMand(){const x=mand.userData.cv.getContext('2d');x.clearRect(0,0,600,280);x.lineJoin='round';x.lineCap='round';x.save();x.translate(0,40);
   x.beginPath();x.moveTo(128,-40);x.lineTo(128,34);x.quadraticCurveTo(62,36,70,104);x.quadraticCurveTo(78,196,176,204);x.lineTo(250,204);x.quadraticCurveTo(300,226,350,204);x.lineTo(424,204);
@@ -319,13 +319,6 @@ function drawCran(dt){
   blinkT-=dt;if(blinkT<0){blink=0.16;blinkT=2.5+Math.random()*4;}blink=Math.max(0,blink-dt);
   const lid=blink>0?Math.sin(Math.PI*(1-blink/0.16)):0,lift=Math.min(1,angle/18)*26;
   const x=cran.userData.cv.getContext('2d');x.clearRect(0,0,600,560);x.lineJoin='round';x.lineCap='round';
-  // cranium outline, open at the bottom where the upper teeth show
-  x.beginPath();x.moveTo(130,560);x.lineTo(128,506);x.quadraticCurveTo(58,506,54,446);x.quadraticCurveTo(10,404,30,262);
-  x.bezierCurveTo(52,18,548,18,570,262);x.quadraticCurveTo(590,404,546,446);x.quadraticCurveTo(542,506,472,506);x.lineTo(470,560);
-  x.lineTo(452,560);x.quadraticCurveTo(450,520,300,518);x.quadraticCurveTo(150,520,148,560);x.closePath();
-  x.fillStyle='#fff';x.fill();x.lineWidth=13;x.strokeStyle=INK;x.stroke();
-  // temples
-  x.lineWidth=16;for(const [a,b] of [[[78,190],[92,292]],[[522,190],[508,292]]]){x.beginPath();x.moveTo(...a);x.quadraticCurveTo((a[0]+b[0])/2+(a[0]<300?-6:6),240,...b);x.stroke();}
   // eyes
   for(const cx of [210,390]){const cy=330,r=72,ry=r*(1-lid*0.92);
     x.beginPath();x.ellipse(cx,cy,r,Math.max(ry,5),0,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.lineWidth=8;x.stroke();
@@ -336,7 +329,7 @@ function drawCran(dt){
   x.beginPath();x.moveTo(282,412);x.quadraticCurveTo(300,396,318,412);x.lineTo(330,462);x.quadraticCurveTo(300,472,270,462);x.closePath();x.fillStyle=INK;x.fill();
   cran.userData.tx.needsUpdate=true;}
 function updateSkull(dt){const up=parts.find(p=>p.role==='upper'),lo=parts.find(p=>p.role==='lower');
-  cran.visible=!!(up?up.visible:true);mand.visible=!!(lo?lo.visible:true);mouth.visible=cran.visible&&mand.visible;
+  cran.visible=!!(up?up.visible:true);mand.visible=false;mouth.visible=false;
   mand.position.copy(skullAnchor).applyMatrix4(_m);
   const top=skullAnchor.z,bot=mand.position.z-130*skullU;mouth.scale.y=Math.max(1e-3,top-bot);mouth.position.z=(top+bot)/2;mouth.position.x=skullAnchor.x;mouth.position.y=skullAnchor.y+1;
   drawCran(dt);}
